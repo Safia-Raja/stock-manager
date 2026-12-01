@@ -561,6 +561,65 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .emp-stats small { color: var(--muted); font-size: .8rem; line-height: 1.35; }
 .taxnote .label { display: block; margin-bottom: 4px; }
 s { color: var(--muted); }
+
+/* ---------- v5.1: risk dial, one-question survey, less text ---------- */
+/* Risk colors run green (steady) to red (max growth), with lighter values for dark mode. */
+:root { --r1: #1B7A4C; --r2: #5E9A2C; --r3: #C98A12; --r4: #D2622A; --r5: #B93639; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --r1: #4CC58A; --r2: #9BCB5A; --r3: #F0B94A; --r4: #F28B57; --r5: #FF7B72; } }
+:root[data-theme="dark"] { --r1: #4CC58A; --r2: #9BCB5A; --r3: #F0B94A; --r4: #F28B57; --r5: #FF7B72; }
+
+.q-head { font-size: 1.45rem; }
+.q-sub { font-weight: 600; margin-top: 4px; }
+.opt-list { display: grid; gap: 10px; }
+.opt { text-align: left; border: 1.5px solid var(--line); background: var(--surface); border-radius: 14px; padding: 15px 16px; font-size: 1.02rem; font-weight: 600; cursor: pointer; min-height: 54px; transition: border-color .15s, background .15s; }
+.opt:hover { border-color: var(--accent); }
+.opt.on { border-color: var(--accent); background: var(--accent-soft); }
+.opt.two-line small { display: block; font-weight: 400; color: var(--muted); font-size: .88rem; margin-top: 2px; }
+.why-link { background: none; border: 0; padding: 0; color: var(--muted); font-size: .85rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; justify-self: start; }
+.why-pop { font-size: .88rem; color: var(--muted); background: var(--surface-2); border-radius: 10px; padding: 8px 12px; }
+.ob-progress { grid-template-columns: 1fr auto; align-items: center; gap: 10px; }
+
+.dial { display: grid; gap: 10px; justify-items: center; text-align: center; }
+.dial svg { width: 100%; max-width: 320px; overflow: visible; }
+.dial-end { font-size: 10px; fill: var(--muted); font-family: var(--body); }
+.dial-seg { fill: none; stroke-width: 24; stroke-linecap: butt; opacity: .28; cursor: pointer; transition: opacity .15s; }
+.dial-seg:hover { opacity: .55; }
+.dial-seg.on { opacity: 1; }
+.dial-needle { stroke: var(--ink); stroke-width: 4; stroke-linecap: round; transition: all .25s; }
+.dial-hub { fill: var(--ink); }
+.dial-peer { fill: var(--ink); }
+.dial-read { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 10px; width: 100%; }
+.dial-read b { display: block; font-family: var(--display); font-size: 1.4rem; }
+.dial-read small { color: var(--muted); font-size: .9rem; }
+.dial-read .icon-btn { font-size: 1.3rem; }
+.dial-read .icon-btn:disabled { opacity: .35; }
+.dial-ex { font-size: .92rem; }
+.peer-note { display: inline-flex; align-items: center; gap: 7px; font-size: .85rem; color: var(--muted); }
+.dial-peer-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); flex: none; }
+.peer-tag { font-size: .78rem; font-weight: 700; color: var(--accent); }
+
+.splitbar.big { height: 14px; border-radius: 8px; }
+.adjust summary, .more summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: .9rem; min-height: 32px; display: flex; align-items: center; }
+.adjust[open] > summary, .more[open] > summary { margin-bottom: 8px; }
+.more { border-top: 1px solid var(--line); padding-top: 6px; display: grid; gap: 8px; }
+.more[open] { gap: 10px; }
+.summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.summary > div { background: var(--surface-2); border-radius: 12px; padding: 10px 12px; display: grid; }
+.summary span { font-size: .78rem; color: var(--muted); }
+.fee-line { font-size: .92rem; }
+
+.quick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.update-peek.as-link { display: grid; gap: 4px; text-align: left; cursor: pointer; font: inherit; color: inherit; width: 100%; }
+.update-peek.as-link b { font-family: var(--display); font-size: 1.02rem; }
+.update-peek.as-link .link { justify-self: start; }
+.suggest h3 { font-size: 1.15rem; }
+.kchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.kchip { font-size: .8rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--surface-2); font-variant-numeric: tabular-nums; }
+.kchip.pos { color: var(--pos); background: var(--pos-soft); }
+.kchip.neg { color: var(--neg); background: var(--neg-soft); }
+.kchip.good { color: var(--accent); background: var(--accent-soft); }
+.alert-short { font-size: .92rem; }
+.suggest-inline { gap: 8px; }
 </style>
 <div class="shell">
   <aside class="demo" id="demo" aria-label="Demo controls"></aside>
@@ -622,14 +681,16 @@ SM.FUNDS = [
 ];
 SM.FUND_OF = { short: 'TRSY', medium: 'BLND', long: 'SP5X' };
 
-// Risk levels from the sign-up survey. Each one sets the share of the long-term bucket in individual stocks.
+// The risk dial, 1 to 5. The person sets it. Each level sets the bucket split and,
+// on Guided, the share of the long-term bucket in individual stocks.
+// bad: an example rough year for $1,000 at this level. Examples, not promises.
 SM.RISK = [
   null,
-  { name: 'Very steady', picks: 0 },
-  { name: 'Steady', picks: 5 },
-  { name: 'Balanced', picks: 10 },
-  { name: 'Growth', picks: 15 },
-  { name: 'More growth', picks: 20 }
+  { name: 'Very steady', picks: 0, line: 'Small ups and downs. Slow growth.', bad: 970 },
+  { name: 'Steady', picks: 5, line: 'Mild ups and downs.', bad: 920 },
+  { name: 'Balanced', picks: 10, line: 'Some ups and downs. Steady growth.', bad: 860 },
+  { name: 'Growth', picks: 15, line: 'Bigger swings, more growth.', bad: 800 },
+  { name: 'Max growth', picks: 20, line: 'Big swings. Most growth over time.', bad: 720 }
 ];
 
 // Example yearly returns for projections. Examples, not promises.
@@ -988,33 +1049,39 @@ SM.GLOSSARY = {
     state.updates.push({ kind: 'skipped', week: state.week, date: state.date, trades: [], end, goalPct: end / state.goal.amount });
   };
 
-  // Sign-up survey → a suggested plan. The person can change every part of it.
-  SM.recommend = function (sv, months, experience) {
-    const pts = { sellall: 0, sellsome: 1, wait: 2, buymore: 3 }[sv.drop] + ({ none: 0, some: 1, plenty: 2 }[sv.cushion] || 0)
+  // How a risk level splits each deposit (long/medium/short). Money needed soon stays out of stocks,
+  // and people without emergency savings keep at least 20% in the short-term bucket.
+  SM.splitFor = function (risk, months, cushion) {
+    let [long, medium, short] = { 1: [20, 40, 40], 2: [40, 35, 25], 3: [60, 30, 10], 4: [70, 25, 5], 5: [80, 20, 0] }[risk];
+    let capped = false;
+    if (months <= 12) { capped = long > 0; medium = risk >= 3 ? 30 : 20; long = 0; short = 100 - medium; }
+    else if (months <= 36 && long > 30) { capped = true; medium += long - 30; long = 30; }
+    if (cushion === 'none' && short < 20) { const need = 20 - short; const fromLong = Math.min(long, need); long -= fromLong; medium -= need - fromLong; short = 20; }
+    return { split: { long, medium, short }, capped };
+  };
+
+  // "People like you": what members with similar answers usually pick. It is shown as information,
+  // never as an instruction, and the person moves the dial themselves.
+  // Illustrative numbers for the demo. The real app would use anonymous member data.
+  SM.peers = function (sv, months, experience) {
+    const pts = ({ sellall: 0, sellsome: 1, wait: 2, buymore: 3 }[sv.drop] || 0) + ({ none: 0, some: 1, plenty: 2 }[sv.cushion] || 0)
       + ({ varies: 0, steady: 1 }[sv.steady] || 0) + ({ u50: 0, '50to80': 1, '80to120': 2, o120: 2 }[sv.income] || 0);
     let risk = Math.max(1, Math.min(5, 1 + Math.round(pts / 2)));
     if (experience === 'never') risk = Math.min(risk, 4);
     if (months <= 36) risk = Math.min(risk, 2);
-    const base = { 1: [20, 40, 40], 2: [40, 35, 25], 3: [60, 30, 10], 4: [70, 25, 5], 5: [80, 20, 0] }[risk];
-    let [long, medium, short] = months <= 12 ? [0, 20, 80] : months <= 36 ? [20, 50, 30] : base;
-    const reasons = [];
-    if (sv.cushion === 'none' && short < 20) { long -= 20 - short; short = 20; reasons.push("You don't have emergency savings yet, so 20% goes to the short-term bucket as a cushion you can reach instantly."); }
-    if (months <= 12) reasons.push('Your goal is less than a year away, so most of your money stays out of stocks.');
-    else if (months <= 36) reasons.push('Your goal is 1 to 3 years away, so we keep most of it in steadier funds.');
-    else if (long >= 50) reasons.push(`Your goal is ${Math.round(months / 12)} years away, so most of it can ride out market dips in the long-term bucket.`);
-    else reasons.push(`Your goal is ${Math.round(months / 12)} years away, but your answers point to steady, so more of it sits in steadier funds.`);
-    reasons.push({ sellall: 'You said you would sell everything after a big drop, so we keep things steady.', sellsome: 'You said you might sell some after a big drop, so we lean steady.', wait: 'You said you would wait out a drop, so you can handle some ups and downs.', buymore: 'You said you would buy more after a drop, so you can take more ups and downs.' }[sv.drop]);
-    const style = risk <= 2 ? 'simple' : 'guided';
-    return { risk, style, picks: style === 'simple' ? 0 : SM.RISK[risk].picks, split: { long, medium, short }, reasons };
-  };
-
-  // Illustrative "people like you" numbers for the demo. The real app would use anonymous member data.
-  SM.peers = function (sv, risk) {
     const inc = { u50: 0, '50to80': 1, '80to120': 2, o120: 3 }[sv.income] || 0;
-    const guided = Math.min(78, 34 + risk * 8 + inc * 2);
-    const monthly = [150, 250, 400, 600][inc];
-    const split = { 1: '25/40/35', 2: '40/35/25', 3: '60/30/10', 4: '65/25/10', 5: '75/20/5' }[risk];
-    return { guided, monthly, split };
+    const style = risk <= 2 ? 'simple' : 'guided';
+    return {
+      risk, style,
+      pctRisk: 54 + ((risk * 7 + inc * 5) % 15),
+      pctStyle: style === 'guided' ? Math.min(78, 52 + risk * 5 + inc * 2) : Math.min(81, 60 + (3 - risk) * 6 + inc * 2),
+      monthly: [150, 250, 400, 600][inc]
+    };
+  };
+  // Older name, kept so earlier callers still work: what people like you usually choose.
+  SM.recommend = function (sv, months, experience) {
+    const p = SM.peers(sv, months, experience);
+    return { risk: p.risk, style: p.style, picks: p.style === 'simple' ? 0 : SM.RISK[p.risk].picks, split: SM.splitFor(p.risk, months, sv.cushion).split };
   };
 
   // ---------- account ----------
@@ -1406,7 +1473,7 @@ SM.GLOSSARY = {
   const B = SM.BUCKETS;
   const KEY = 'stockmanager-demo-v5';
   const DRAFT_KEY = 'stockmanager-draft-v5';
-  const STEPS = 6;
+  const STEPS = 10;
   const HIDE_KEY = 'stockmanager-hide';
   const $app = document.getElementById('app');
   const $demo = document.getElementById('demo');
@@ -1430,7 +1497,7 @@ SM.GLOSSARY = {
       goalType: g.type, goalName: g.name, amount: g.amount, date: SM.addMonthsYM(todayISO(), g.years * 12),
       start: 1000, monthly: 200, split: { long: 0, medium: 0, short: 0 }, industries: [], companies: [],
       survey: { income: '', steady: '', cushion: '', drop: '' },
-      risk: 3, style: 'guided', planSet: false, auto: false, employer: ''
+      risk: 3, style: 'guided', riskSet: false, splitTouched: false, auto: false, employer: ''
     };
   }
   function migrate(s) {
@@ -1602,22 +1669,28 @@ SM.GLOSSARY = {
   function topBanner() {
     if (!state) return '';
     if (state.sub.status === 'canceled') return `<div class="banner warn">Account paused. No fees and no automatic deposits. Your money stays invested until you withdraw it.</div>`;
-    if (state.pending && ui.view !== 'home') return `<div class="banner">We have a suggestion waiting for your OK. <button class="link" data-act="go" data-v="home">Review it</button></div>`;
+    if (state.pending && ui.view !== 'home') return `<div class="banner">1 thing for you to review. <button class="link" data-act="go" data-v="home">See it</button></div>`;
     return '';
   }
 
   // The suggestion card: what we'd change, why, and the person's choice. Nothing moves without a tap.
+  // The suggestion card: what would change, in one line, and the person's call. Details sit behind "Why?".
+  const shortWhy = tr => tr.side === 'buy' ? 'scores well on our checks'
+    : ({ weak: tr.reason.metric === 'margin' ? 'is now losing money' : 'took on too much debt', excluded: "is on your skip list", outranked: 'others now score higher', simple: 'your plan is funds only' }[tr.reason.kind] || 'changed');
   function pendingCard() {
     const p = state.pending;
     if (!p) return '';
     const lvl = effLevel();
+    const nm = t => esc(SM.byTicker[t].n);
+    const head = p.trades.map(t => `${t.side === 'buy' ? 'buy' : 'sell'} ${nm(t.t)}`).join(', ');
+    const sell = p.trades.find(t => t.side === 'sell');
     return `<section class="card suggest" aria-labelledby="sg-h">
-      <div class="peek-head"><span class="eyebrow">Suggestion · ${fmtDate(p.date, { month: 'short', day: 'numeric' })}</span><span class="pill mid">Needs your OK</span></div>
-      <h3 id="sg-h">We'd like to make ${p.trades.length} change${p.trades.length === 1 ? '' : 's'} to your long-term stocks</h3>
-      <ul class="trades">${p.trades.map(t => `<li>${SM.suggestLine(t, lvl)}</li>`).join('')}</ul>
-      <p class="hint">Your funds and deposits aren't affected. If you don't answer by next week, we leave everything as it is.</p>
-      <div class="row-btns"><button class="btn primary" data-act="approve">Approve</button><button class="btn ghost" data-act="skip">Not now</button></div>
-      <p class="fine">Tired of approving? Turn on <button class="link" data-act="go" data-v="settings">Do it for me</button> in Settings.</p>
+      <span class="eyebrow">Your call</span>
+      <h3 id="sg-h">${head.charAt(0).toUpperCase() + head.slice(1)}?</h3>
+      ${sell ? `<p>${nm(sell.t)} ${shortWhy(sell)}.</p>` : ''}
+      <p class="peer-note"><i class="dial-peer-dot" aria-hidden="true"></i>Most people in your spot say yes</p>
+      <details class="adjust"><summary>Why?</summary><ul class="trades">${p.trades.map(t => `<li>${SM.suggestLine(t, lvl)}</li>`).join('')}</ul></details>
+      <div class="row-btns"><button class="btn primary" data-act="approve">Yes, do it</button><button class="btn ghost" data-act="skip">Keep as is</button></div>
     </section>`;
   }
   function bucketWeekChange(k) {
@@ -1630,86 +1703,104 @@ SM.GLOSSARY = {
   function viewWelcome() {
     return `<section class="welcome">
       <div class="brand"><span class="mark" aria-hidden="true"></span>Stock Manager</div>
-      <h1>Save for your first home. We suggest, you decide.</h1>
-      <p class="lede">Answer a few questions about your money and your goal. We suggest a plan that fits, explain every move in plain words, and change nothing without your OK.</p>
+      <h1>Save for your first home, your way.</h1>
+      <p class="lede">Answer a few quick questions. Pick your risk. We handle the rest, and you OK every change.</p>
       <ul class="points">
-        <li><b>A plan that fits you.</b> Pick Simple (funds only) or Guided (funds plus a few stocks), and set your own comfort with risk.</li>
-        <li><b>Your money when you need it.</b> Instant withdrawals to Venmo or your debit card, free.</li>
-        <li><b>Small balances pay almost nothing.</b> Save $50 a month and your first year costs about $1. Your employer may pay it for you.</li>
+        <li><b>You choose</b> how much risk to take</li>
+        <li><b>Take money out</b> any time, instantly</li>
+        <li><b>About $1</b> your first year at $50 a month</li>
       </ul>
       <div class="stack">
-        <button class="btn primary" data-act="start-onboard">Get my plan</button>
+        <button class="btn primary" data-act="start-onboard">Get started</button>
         <button class="btn ghost" data-act="load-sample">See a sample account</button>
       </div>
-      <p class="fine">The sample is Jordan, 26, saving $40,000 for a first home through an employer benefit, 12 weeks in. Everything here is simulated: no real money, companies or prices.</p>
+      <p class="fine">Takes about 2 minutes. Simulated money only.</p>
     </section>`;
   }
 
   // ---------- onboarding ----------
-  // Six short steps: about you, your money life (the survey), your goal, your plan, your deposits, your choices.
+  // Ten light screens: you, four survey questions (one per screen), goal, risk dial, plan, deposits, last choices.
   const SURVEY = [
-    ['income', 'Yearly income before taxes', [['u50', 'Under $50K'], ['50to80', '$50K–80K'], ['80to120', '$80K–120K'], ['o120', 'Over $120K']]],
-    ['steady', 'How steady is your pay?', [['steady', 'About the same every paycheck'], ['varies', 'It changes month to month']]],
-    ['cushion', 'Emergency savings you could use today', [['none', 'None yet'], ['some', 'Less than 3 months of bills'], ['plenty', '3 months or more']]],
-    ['drop', 'If your investments fell 20% in a month, you would…', [['sellall', 'Sell everything'], ['sellsome', 'Sell some'], ['wait', 'Wait it out'], ['buymore', 'Buy more']]]
+    ['income', "What's your yearly income?", [['u50', 'Under $50K'], ['50to80', '$50K – $80K'], ['80to120', '$80K – $120K'], ['o120', 'Over $120K']]],
+    ['steady', 'How steady is your pay?', [['steady', 'About the same each time'], ['varies', 'It changes a lot']]],
+    ['cushion', 'Do you have emergency savings?', [['none', 'Not yet'], ['some', 'A little (under 3 months of bills)'], ['plenty', 'Yes, 3 months or more']]],
+    ['drop', 'Your investments drop 20% in a month. You…', [['sellall', 'Sell it all'], ['sellsome', 'Sell some'], ['wait', 'Wait it out'], ['buymore', 'Buy more']]]
   ];
   const draftMonths = () => SM.monthsBetween(todayISO(), ui.draft.date);
-  function applyRec(d) {
-    const r = SM.recommend(d.survey, draftMonths(), d.experience);
-    d.risk = r.risk; d.style = r.style; d.split = Object.assign({}, r.split); d.planSet = true;
+  const draftPeers = () => SM.peers(ui.draft.survey, draftMonths(), ui.draft.experience);
+  // The split follows the dial until the person adjusts it by hand.
+  function syncSplit(d) {
+    if (!d.splitTouched) d.split = SM.splitFor(d.risk, SM.monthsBetween(todayISO(), d.date), d.survey.cushion).split;
   }
-  function riskControl(id, risk, style) {
-    return `<label class="field"><span>Your comfort with ups and downs <output id="${id}-out" class="out">${risk} · ${SM.RISK[risk].name}</output></span>
-      <input id="${id}" type="range" min="1" max="5" step="1" value="${risk}" aria-describedby="${id}-note"></label>
-      <div class="risk-scale" aria-hidden="true"><span>Steadier</span><span>More growth</span></div>
-      <p class="hint" id="${id}-note">${riskNote(risk, style)}</p>`;
+
+  // The risk dial: five colored segments from steady (green) to max growth (red). Tap a segment or use − and +.
+  function riskDial(level, peer, act) {
+    const cx = 120, cy = 118, r = 92, gap = 2.5;
+    const pt = (deg, rad) => [cx + rad * Math.cos(deg * Math.PI / 180), cy - rad * Math.sin(deg * Math.PI / 180)];
+    const arcs = [1, 2, 3, 4, 5].map(n => {
+      const a0 = 180 - 36 * (n - 1) - gap / 2, a1 = 180 - 36 * n + gap / 2;
+      const [x0, y0] = pt(a0, r), [x1, y1] = pt(a1, r);
+      return `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" class="dial-seg ${n === level ? 'on' : ''}" style="stroke:var(--r${n})" data-act="${act}" data-v="${n}" role="radio" aria-checked="${n === level}" aria-label="${n}: ${SM.RISK[n].name}"/>`;
+    }).join('');
+    const mid = n => 180 - 36 * (n - 0.5);
+    const [nx, ny] = pt(mid(level), 64);
+    const [px, py] = pt(mid(peer), 120);
+    return `<div class="dial" role="radiogroup" aria-label="Risk level">
+      <svg viewBox="0 0 240 142" aria-hidden="false">
+        <text x="26" y="139" class="dial-end">Steadier</text><text x="214" y="139" class="dial-end" text-anchor="end">More growth</text>
+        ${arcs}
+        <line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" class="dial-needle"/>
+        <circle cx="${cx}" cy="${cy}" r="8" class="dial-hub"/>
+        ${peer ? `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4" class="dial-peer"/>` : ''}
+      </svg>
+      <div class="dial-read">
+        <button class="icon-btn" data-act="${act}" data-v="${Math.max(1, level - 1)}" aria-label="Steadier" ${level <= 1 ? 'disabled' : ''}>−</button>
+        <div><b class="dial-name" style="color:var(--r${level})">${SM.RISK[level].name}</b><small>${SM.RISK[level].line}</small></div>
+        <button class="icon-btn" data-act="${act}" data-v="${Math.min(5, level + 1)}" aria-label="More growth" ${level >= 5 ? 'disabled' : ''}>+</button>
+      </div>
+      <p class="dial-ex">In a rough year, $1,000 might dip to <b>$${SM.RISK[level].bad}</b>.</p>
+      ${peer ? `<p class="peer-note"><i class="dial-peer-dot" aria-hidden="true"></i>${level === peer ? 'Where most people like you land' : `Most people like you pick ${SM.RISK[peer].name.toLowerCase()}`}</p>` : ''}
+    </div>`;
   }
-  function riskNote(risk, style) {
-    return style === 'simple' ? 'Simple holds funds only, so this sets how your deposits are split. No individual stocks.'
-      : `Up to ${SM.RISK[risk].picks}% of your long-term bucket goes into individual stocks we recommend. The rest stays in the S&P 500 index fund.`;
-  }
-  function styleCards(style, act) {
-    const opts = [['simple', 'Simple', 'Funds only: a Treasury fund, a balanced fund and an S&P 500 index fund. No stock picks, nothing to approve.'],
-      ['guided', 'Guided', 'The same funds, plus up to 20% of your long-term money in stocks our system recommends. You approve every change.']];
+
+  function styleCards(style, act, peer) {
+    const opts = [['simple', 'Simple', 'Funds only. Nothing to approve.'], ['guided', 'Guided', 'Funds plus a few stocks. You OK each trade.']];
     return `<div class="plans">${opts.map(([v, l, h]) => `<button type="button" class="plan-card ${style === v ? 'on' : ''}" data-act="${act}" data-v="${v}" aria-pressed="${style === v}">
-      <span class="p-name">${l}${v === 'simple' ? '<span class="pill good">Safer</span>' : ''}</span><span class="p-feat-text">${h}</span></button>`).join('')}</div>`;
+      <span class="p-name">${l}</span><span class="p-feat-text">${h}</span>
+      ${peer && peer.style === v ? `<span class="peer-tag">${peer.pctStyle}% of people like you</span>` : ''}</button>`).join('')}</div>`;
   }
-  function peersCard(sv, risk) {
-    const p = SM.peers(sv, risk);
-    return `<div class="peers"><span class="eyebrow">People like you</span>
-      <p>Of members aged 25–34 with a similar income and goal, <b>${p.guided}%</b> chose Guided. A typical split is <b>${p.split}</b> (long/medium/short), saving about <b>${money(p.monthly)} a month</b>.</p>
-      <p class="fine">Illustrative numbers for this demo. The real app would use anonymous member data.</p></div>`;
+
+  // One colored bar for the split, with the numbers under it. Sliders are tucked away behind "Adjust".
+  function splitBar(s) {
+    const ks = SM.BUCKET_ORDER.filter(k => s[k] > 0);
+    return `<div class="splitbar big" aria-hidden="true">${ks.map(k => `<i class="s-${k}" style="width:${s[k]}%"></i>`).join('')}</div>
+      <div class="split-legend">${SM.BUCKET_ORDER.map(k => `<span class="b-${k}"><i class="dot"></i>${B[k].name} <b>${s[k]}%</b></span>`).join('')}</div>`;
   }
+
+  const whyLink = text => `<button class="why-link" data-act="why" aria-expanded="${ui.whyOpen}">Why we ask</button>${ui.whyOpen ? `<p class="why-pop">${text}</p>` : ''}`;
 
   function viewOnboard() {
     const d = ui.draft, step = ui.step;
-    const titles = ['About you', 'Your money life', 'Your goal', 'Your plan', 'Your deposits', 'Your choices'];
-    // Research: only about half of robo-advisors say why they ask each question. We say it on every step.
-    const whys = [
-      'So we can write your updates at the right level. You can change it any time in Settings.',
-      'These four answers decide how much risk makes sense for you. They stay private and are never shared with an employer.',
-      'Your goal and date decide how much of your money can sit in stocks and how we measure progress.',
-      "This is our suggestion from your answers. You're in charge: change any part of it, now or later on the Goal tab.",
-      "We use this to show when you could reach your goal and what you'd pay.",
-      "So we never invest in something you object to, and only act the way you want."
-    ];
-    let body = '';
+    let head = '', body = '', why = '', btn = 'Continue', showBtn = true;
     if (step === 1) {
-      const opts = [['never', 'I have never invested', 'Plain-language updates, with every term explained.'], ['some', 'I have tried it a little', 'Short updates with the key numbers.'], ['comfortable', 'I am comfortable with investing', 'The full numbers and the reasoning behind each trade.']];
-      body = `<label class="field"><span>What should we call you?</span><input id="ob-name" type="text" autocomplete="given-name" placeholder="First name" value="${esc(d.name)}"></label>
-        <fieldset class="field"><legend>How much investing have you done?</legend>
-        ${opts.map(([v, l, h]) => `<label class="choice ${d.experience === v ? 'on' : ''}"><input type="radio" name="ob-exp" value="${v}" ${d.experience === v ? 'checked' : ''}><span><b>${l}</b><small>${h}</small></span></label>`).join('')}
-        </fieldset>`;
-    } else if (step === 2) {
-      body = SURVEY.map(([key, q, opts]) => `<fieldset class="field"><legend>${q}</legend><div class="chips">
-        ${opts.map(([v, l]) => `<button type="button" class="chip ${d.survey[key] === v ? 'on' : ''}" data-act="sv" data-v="${key}:${v}" aria-pressed="${d.survey[key] === v}">${l}</button>`).join('')}
-        </div></fieldset>`).join('') + '<p class="hint">There are no wrong answers. Most people pick "Wait it out" and then sell anyway, so be honest.</p>';
-    } else if (step === 3) {
-      body = `<fieldset class="field"><legend>What are you saving for?</legend><div class="chips">
+      head = 'Hi! What should we call you?';
+      body = `<label class="field"><span class="sr-only">First name</span><input id="ob-name" type="text" autocomplete="given-name" placeholder="First name" value="${esc(d.name)}"></label>
+        <p class="q-sub">Have you invested before?</p>
+        <div class="opt-list">${[['never', 'Never'], ['some', 'A little'], ['comfortable', 'Yes, a lot']].map(([v, l]) => `<button type="button" class="opt ${d.experience === v ? 'on' : ''}" data-act="exp" data-v="${v}" aria-pressed="${d.experience === v}">${l}</button>`).join('')}</div>`;
+      why = 'So your updates are written at the right level.';
+    } else if (step >= 2 && step <= 5) {
+      const [key, q, opts] = SURVEY[step - 2];
+      head = q;
+      body = `<div class="opt-list">${opts.map(([v, l]) => `<button type="button" class="opt ${d.survey[key] === v ? 'on' : ''}" data-act="sv" data-v="${key}:${v}" aria-pressed="${d.survey[key] === v}">${l}</button>`).join('')}</div>
+        ${step === 5 ? '<p class="hint">No wrong answers. Be honest.</p>' : ''}`;
+      why = 'Your answers stay private. They help us show what people in a similar spot usually do.';
+      showBtn = false;
+    } else if (step === 6) {
+      head = 'What are you saving for?';
+      body = `<div class="chips">
         ${SM.GOALS.map(g => `<button type="button" class="chip ${d.goalType === g.type ? 'on' : ''}" data-act="pick-goal" data-v="${esc(g.type)}" aria-pressed="${d.goalType === g.type}">${esc(g.type)}</button>`).join('')}
-        </div></fieldset>
-        <label class="field"><span>Name this goal</span><input id="ob-goalname" type="text" value="${esc(d.goalName)}"></label>
-        <label class="field"><span>How much do you need?</span><div class="money-input"><i>$</i><input id="ob-amount" type="number" inputmode="numeric" min="100" step="100" value="${d.amount}"></div></label>
+        </div>
+        <label class="field"><span>How much?</span><div class="money-input"><i>$</i><input id="ob-amount" type="number" inputmode="numeric" min="100" step="100" value="${d.amount}"></div></label>
         <fieldset class="field"><legend>By when?</legend>
           <div class="row2 date-pick">${(() => {
             const [gy, gm] = d.date.split('-').map(Number);
@@ -1720,90 +1811,91 @@ SM.GLOSSARY = {
               <label class="field"><span class="sr-only">Year</span><select id="ob-year" aria-label="Year">${years.map(y => `<option value="${y}" ${y === gy ? 'selected' : ''}>${y}</option>`).join('')}</select></label>`;
           })()}</div>
         </fieldset>
-        <p class="hint">A typical first-time buyer puts 10% down, so a $400,000 home needs about $40,000.</p>`;
-    } else if (step === 4) {
-      const rec = SM.recommend(d.survey, draftMonths(), d.experience);
-      const same = rec.risk === d.risk && rec.style === d.style && SM.BUCKET_ORDER.every(k => rec.split[k] === d.split[k]);
-      body = `<div class="rec">
-          <div class="peek-head"><span class="eyebrow">Our suggestion</span>${same ? '<span class="pill good">Using it</span>' : '<button class="link" data-act="use-rec">Use our suggestion</button>'}</div>
-          <p><b>${rec.style === 'simple' ? 'Simple' : 'Guided'}</b>, comfort level <b>${rec.risk} (${SM.RISK[rec.risk].name})</b>, split ${rec.split.long}/${rec.split.medium}/${rec.split.short}.</p>
-          <ul class="why-list">${rec.reasons.map(r => `<li>${r}</li>`).join('')}</ul>
-        </div>
-        ${peersCard(d.survey, d.risk)}
-        <fieldset class="field"><legend>Plan style</legend>${styleCards(d.style, 'ob-style')}</fieldset>
-        ${riskControl('ob-risk', d.risk, d.style)}
-        <h3 class="section-h">How each deposit is split</h3>
-        ${splitControls('ob', d.split)}
-        <div id="split-live">${splitCards(d.split, d.start)}</div>`;
-    } else if (step === 5) {
+        ${d.goalType === 'First home' ? '<p class="hint">10% down on a $400K home is $40K.</p>' : ''}`;
+      why = 'Your date decides how much of your money can sit in stocks.';
+    } else if (step === 7) {
+      const p = draftPeers();
+      head = 'How much risk feels right?';
+      body = riskDial(d.risk, p.risk, 'ob-set-risk');
+      why = 'More risk can mean more growth, and bigger drops along the way. You can change it any time.';
+    } else if (step === 8) {
+      const p = draftPeers();
+      const cap = SM.splitFor(d.risk, draftMonths(), d.survey.cushion).capped;
+      head = 'How hands-on do you want to be?';
+      body = `${styleCards(d.style, 'ob-style', p)}
+        <h3 class="section-h">Your split</h3>
+        <div id="ob-bar">${splitBar(d.split)}</div>
+        ${cap && !d.splitTouched ? '<p class="hint">Your goal is close, so most of it stays out of stocks.</p>' : ''}
+        <details class="adjust" ${d.splitTouched ? 'open' : ''}><summary>Adjust the split</summary>
+          ${splitControls('ob', d.split)}
+        </details>`;
+      why = 'Simple keeps it all in funds. Guided adds a few stocks you approve.';
+    } else if (step === 9) {
       const emp = SM.EMPLOYERS[d.employer.trim().toUpperCase()];
-      body = `<label class="field"><span>Starting deposit</span><div class="money-input"><i>$</i><input id="ob-start" type="number" inputmode="numeric" min="0" step="50" value="${d.start}"></div></label>
-        <label class="field"><span>Monthly deposit <output id="ob-monthly-out" class="out">${money(d.monthly)}</output></span>
+      head = 'How much can you put in?';
+      body = `<label class="field"><span>To start</span><div class="money-input"><i>$</i><input id="ob-start" type="number" inputmode="numeric" min="0" step="50" value="${d.start}"></div></label>
+        <label class="field"><span>Each month <output id="ob-monthly-out" class="out">${money(d.monthly)}</output></span>
         <input id="ob-monthly" type="range" min="0" max="2000" step="25" value="${d.monthly}"></label>
-        <p class="hint">Even $50 a month counts. You can change it any time, and we'll remind you on payday.</p>
+        <p class="hint" id="peer-monthly">People like you put in about ${money(draftPeers().monthly)} a month. Even $50 counts.</p>
         <div id="live">${liveProjection(d.start, d.monthly, d.date, d.amount, todayISO())}</div>
-        <div class="fee-box" id="fee-box">${feePreview(d)}</div>
-        <label class="field"><span>Employer code (optional)</span><input id="ob-employer" type="text" autocomplete="off" placeholder="From your HR team" value="${esc(d.employer)}"></label>
-        <p class="hint" id="emp-note">${emp ? `<b>${esc(emp.name)}</b> pays your fee as a financial-wellness benefit. They never see your balance.` : 'If your employer offers Stock Manager, they pay the fee. Try <b>BRIGHTLINE</b> in this demo.'}</p>`;
+        <p class="fee-line" id="fee-box">${feePreview(d)}</p>
+        ${emp || ui.empOpen ? `<label class="field"><span>Employer code</span><input id="ob-employer" type="text" autocomplete="off" placeholder="From your HR team" value="${esc(d.employer)}"></label>
+          <p class="hint" id="emp-note">${emp ? `${esc(emp.name)} pays your fee.` : 'Try <b>BRIGHTLINE</b> in this demo.'}</p>`
+          : '<button class="link" data-act="emp-code">Have an employer code?</button>'}`;
+      why = 'So we can show when you could reach your goal.';
     } else {
+      head = 'Last thing: how should we handle changes?';
       const chosen = d.companies.map(t => `<button type="button" class="chip on" data-act="rm-company" data-v="${t}" aria-label="Remove ${esc(SM.byTicker[t].n)}">${esc(SM.byTicker[t].n)} ✕</button>`).join('');
-      const emp = SM.EMPLOYERS[d.employer.trim().toUpperCase()];
-      body = `<fieldset class="field"><legend>When our system suggests a change</legend>
-          <label class="choice ${!d.auto ? 'on' : ''}"><input type="radio" name="ob-auto" value="ask" ${!d.auto ? 'checked' : ''}><span><b>Ask me first</b><small>You approve every stock trade. Recommended.</small></span></label>
-          <label class="choice ${d.auto ? 'on' : ''}"><input type="radio" name="ob-auto" value="auto" ${d.auto ? 'checked' : ''}><span><b>Do it for me</b><small>We make the changes and tell you why. Switch back any time.</small></span></label>
-        </fieldset>
-        ${d.style === 'simple' ? '<p class="infobox">Simple holds only funds, so nothing needs approving. This choice matters if you switch to Guided.</p>' : ''}
-        <fieldset class="field"><legend>Industries you don't want to own</legend><div class="chips">
-        ${SM.INDUSTRIES.map(i => `<button type="button" class="chip ${d.industries.includes(i) ? 'on' : ''}" data-act="tog-ind" data-v="${i}" aria-pressed="${d.industries.includes(i)}">${i}</button>`).join('')}
-        </div></fieldset>
-        <label class="field"><span>Specific companies to skip (up to 3)</span>
-        <select id="ob-company" ${d.companies.length >= 3 ? 'disabled' : ''}><option value="">Choose a company…</option>
-        ${SM.COMPANIES.filter(c => !d.companies.includes(c.t)).map(c => `<option value="${c.t}">${esc(c.n)} (${esc(c.s)})</option>`).join('')}</select></label>
-        <div class="chips">${chosen}</div>
-        <div class="plan">
-          <h3>Your plan</h3>
-          <dl>
-            <div><dt>Goal</dt><dd>${esc(d.goalName)}: ${money(d.amount)} by ${fmtYM(d.date)}</dd></div>
-            <div><dt>Plan</dt><dd>${d.style === 'simple' ? 'Simple, funds only' : `Guided, up to ${SM.RISK[d.risk].picks}% of long-term money in stocks`} · comfort level ${d.risk}</dd></div>
-            <div><dt>Deposits</dt><dd>${money(d.start)} now, then ${money(d.monthly)} a month</dd></div>
-            <div><dt>Split</dt><dd>${splitText(d.split)}</dd></div>
-            <div><dt>Fee</dt><dd>${emp ? `Paid by ${esc(emp.name)}` : `${feeText(d.start)} at your starting balance. It grows slowly with your balance, and the rate falls past $5,000.`} No closing fees.</dd></div>
-          </dl>
+      body = `<div class="opt-list">
+          <button type="button" class="opt two-line ${!d.auto ? 'on' : ''}" data-act="ob-auto" data-v="ask" aria-pressed="${!d.auto}"><b>Ask me first</b><small>You OK every trade</small></button>
+          <button type="button" class="opt two-line ${d.auto ? 'on' : ''}" data-act="ob-auto" data-v="auto" aria-pressed="${d.auto}"><b>Do it for me</b><small>We tell you after</small></button>
+        </div>
+        <details class="adjust"><summary>Skip any industries? (optional)</summary>
+          <div class="chips">${SM.INDUSTRIES.map(i => `<button type="button" class="chip ${d.industries.includes(i) ? 'on' : ''}" data-act="tog-ind" data-v="${i}" aria-pressed="${d.industries.includes(i)}">${i}</button>`).join('')}</div>
+          <label class="field"><span>Or a company</span>
+          <select id="ob-company" ${d.companies.length >= 3 ? 'disabled' : ''}><option value="">Choose…</option>
+          ${SM.COMPANIES.filter(c => !d.companies.includes(c.t)).map(c => `<option value="${c.t}">${esc(c.n)}</option>`).join('')}</select></label>
+          <div class="chips">${chosen}</div>
+        </details>
+        <div class="summary">
+          <div><span>Goal</span><b>${money(d.amount)} by ${fmtYM(d.date)}</b></div>
+          <div><span>Risk</span><b style="color:var(--r${d.risk})">${SM.RISK[d.risk].name}</b></div>
+          <div><span>Plan</span><b>${d.style === 'simple' ? 'Simple' : 'Guided'}</b></div>
+          <div><span>Monthly</span><b>${money(d.monthly)}</b></div>
         </div>`;
+      why = 'Some people like to OK every trade. Others would rather not think about it. Both are fine.';
+      btn = 'Open my account';
     }
     return `<section class="onboard">
       <div class="ob-head">
         ${step > 1 ? '<button class="icon-btn" data-act="ob-back" aria-label="Back">←</button>' : '<button class="icon-btn" data-act="to-welcome" aria-label="Back to start">←</button>'}
-        <div class="ob-progress"><span>Step ${step} of ${STEPS} · about ${Math.max(1, Math.ceil((STEPS - step) / 2))} minute${STEPS - step > 2 ? 's' : ''} left</span><div class="bar" role="progressbar" aria-label="Sign-up progress" aria-valuenow="${step}" aria-valuemin="1" aria-valuemax="${STEPS}"><i style="width:${(step / STEPS) * 100}%"></i></div></div>
+        <div class="ob-progress"><div class="bar" role="progressbar" aria-label="Sign-up progress" aria-valuenow="${step}" aria-valuemin="1" aria-valuemax="${STEPS}"><i style="width:${(step / STEPS) * 100}%"></i></div><span>${step} of ${STEPS}</span></div>
       </div>
-      ${ui.resumed ? `<div class="resume"><span>We saved your answers from last time.</span><button class="link" data-act="draft-fresh">Start fresh</button></div>` : ''}
-      <h2>${titles[step - 1]}</h2>
-      <p class="why"><b>Why we ask:</b> ${whys[step - 1]}</p>
+      ${ui.resumed ? `<div class="resume"><span>Picking up where you left off.</span><button class="link" data-act="draft-fresh">Start over</button></div>` : ''}
+      <h2 class="q-head">${head}</h2>
       ${body}
+      ${why ? whyLink(why) : ''}
       ${ui.error ? `<p class="error" role="alert">${esc(ui.error)}</p>` : ''}
-      <button class="btn primary wide" data-act="ob-next">${step === STEPS ? 'Open my account' : 'Continue'}</button>
+      ${showBtn ? `<button class="btn primary wide" data-act="ob-next">${btn}</button>` : ''}
     </section>`;
   }
 
   function feePreview(d) {
     const emp = SM.EMPLOYERS[(d.employer || '').trim().toUpperCase()];
     const yr1 = d.start + d.monthly * 12;
-    return `<div class="peek-head"><span class="eyebrow">What you'd pay</span>${emp ? '<span class="pill good">Paid by your employer</span>' : ''}</div>
-      <p>${emp ? `<s>${feeText(yr1)}</s> <b>$0 for you.</b>` : `<b>${feeText(yr1)}</b>`} on the ${money(yr1)} you'd have in a year. Charged monthly, based on your balance.</p>
-      <p class="fine">$2 a year on $500 · $7 on $1,000 · $50 on $5,000 · $100 on $50,000.</p>`;
+    return emp ? `Your fee: <b>$0</b>, paid by ${esc(emp.name)}.` : `Your fee: <b>${feeText(yr1)}</b> at that pace. Small balances pay almost nothing.`;
   }
 
   function liveProjection(pv, monthly, goalYM, target, fromISO) {
     const months = SM.monthsBetween(fromISO, goalYM);
     const reach = SM.monthsToReach(pv, monthly, SM.RATES.typical, target);
-    const saved = pv + monthly * months;
-    const reachText = reach === null ? 'At this amount, a typical year does not reach your goal within 50 years.'
-      : reach <= months ? `In a typical year you'd reach ${money(target)} by <b>${fmtYM(SM.addMonthsYM(fromISO, reach))}</b>, ahead of your ${fmtYM(goalYM)} target.`
-        : `In a typical year you'd reach ${money(target)} by <b>${fmtYM(SM.addMonthsYM(fromISO, reach))}</b>, after your ${fmtYM(goalYM)} target. Try a higher monthly amount.`;
+    const reachText = reach === null ? 'At this amount, it would take more than 50 years.'
+      : reach <= months ? `You could get there by <b>${fmtYM(SM.addMonthsYM(fromISO, reach))}</b>. That's ahead of plan.`
+        : `You could get there by <b>${fmtYM(SM.addMonthsYM(fromISO, reach))}</b>. A bit more each month gets you there sooner.`;
     return `<div class="live-box">
       <p class="live-headline">${reachText}</p>
       ${projectionSVG(pv, monthly, months, target, fromISO)}
-      <p class="hint">Without investing, ${money(monthly)} a month plus ${money(pv)} today adds up to ${money(saved)} by ${fmtYM(goalYM)}. These are examples, not promises. Real returns can be negative.</p>
+      <p class="fine">Based on a typical year. Examples, not promises.</p>
     </div>`;
   }
 
@@ -1813,7 +1905,7 @@ SM.GLOSSARY = {
     return { short, medium, long: s.long != null ? s.long : Math.max(0, 100 - short - medium) };
   }
   const splitTotal = s => SM.BUCKET_ORDER.reduce((a, k) => a + (s[k] || 0), 0);
-  const totalText = t => t === 100 ? 'Total 100%. All set.' : t === 0 ? 'Choose at least one bucket. The total needs to reach 100%.' : `Total ${t}%. Add ${100 - t}% more to reach 100%.`;
+  const totalText = t => t === 100 ? '100%. All set.' : `${t}% so far. Make it 100%.`;
   function splitText(s) {
     const used = SM.BUCKET_ORDER.filter(k => s[k] > 0);
     return used.length ? used.map(k => `${s[k]}% ${B[k].name.toLowerCase()}`).join(', ') : 'Not chosen yet';
@@ -1906,22 +1998,20 @@ SM.GLOSSARY = {
   }
 
   function paceLine(total) {
-    if (state.sub.status === 'canceled' || state.monthly <= 0) return 'Automatic deposits are paused, so your move-in date depends on new deposits.';
+    if (state.sub.status === 'canceled' || state.monthly <= 0) return 'Deposits paused';
     const reach = SM.monthsToReach(total, state.monthly, SM.RATES.typical, state.goal.amount);
-    if (reach === null) return 'At this pace it would take more than 50 years. Try a higher monthly deposit.';
-    if (reach === 0) return 'You have reached your goal.';
-    return `At this pace you'd reach it by <b>${fmtYM(SM.addMonthsYM(state.date, reach))}</b> in a typical year.`;
+    if (reach === null) return 'Add a bit more each month';
+    if (reach === 0) return 'Goal reached!';
+    return `On pace for <b>${fmtYM(SM.addMonthsYM(state.date, reach))}</b>`;
   }
 
-  // Saving habits: a weekly streak, goal milestones and one-tap boosts. Small wins keep people saving.
+
+  // Saving habits, kept to one line: the streak, plus one-tap boosts.
   function habitsCard() {
-    const got = new Set(state.milestones.map(x => x.m));
     const s = state.streak || 0;
     return `<section class="card habits" aria-labelledby="hb-h">
-      <div class="peek-head"><h3 id="hb-h">${s > 1 ? `${s}-week saving streak` : 'Start a saving streak'}</h3><span class="streak-dots" aria-hidden="true">${Array.from({ length: 8 }, (_, i) => `<i class="${i < Math.min(s, 8) ? 'on' : ''}"></i>`).join('')}</span></div>
-      <p class="hint">${s > 1 ? 'Every week with a deposit keeps it going. Automatic deposits count.' : 'Make a deposit each week to build a streak. Automatic deposits count.'}</p>
-      <div class="milestones" aria-label="Goal milestones">${SM.MILESTONES.map(m => `<span class="ms ${got.has(m) ? 'on' : ''}">${got.has(m) ? '✓ ' : ''}${Math.round(m * 100)}%</span>`).join('')}</div>
-      ${state.sub.status === 'canceled' ? '' : `<div class="boosts"><span class="label">Boost this week</span>${[10, 25, 50].map(a => `<button class="chip" data-act="boost" data-v="${a}">+$${a}</button>`).join('')}</div>`}
+      <div class="peek-head"><h3 id="hb-h">${s > 1 ? `${s}-week streak` : 'Start a streak'}</h3><span class="streak-dots" aria-hidden="true">${Array.from({ length: 8 }, (_, i) => `<i class="${i < Math.min(s, 8) ? 'on' : ''}"></i>`).join('')}</span></div>
+      ${state.sub.status === 'canceled' ? '' : `<div class="boosts"><span class="hint">Add a little extra?</span>${[10, 25, 50].map(a => `<button class="chip" data-act="boost" data-v="${a}">+$${a}</button>`).join('')}</div>`}
     </section>`;
   }
 
@@ -1929,7 +2019,7 @@ SM.GLOSSARY = {
     const n = state.fee.invites || 0;
     return `<section class="card invite">
       <div class="peek-head"><h3>Invite a friend</h3>${n ? `<span class="pill good">${n} joined</span>` : ''}</div>
-      <p class="hint">When a friend opens an account with your link, you both get ${SM.REFERRAL_MONTHS} months with no fee.</p>
+      <p class="hint">You both get ${SM.REFERRAL_MONTHS} months free.</p>
       <div class="row-btns"><button class="btn small" data-act="invite">Share my link</button></div>
     </section>`;
   }
@@ -1940,50 +2030,36 @@ SM.GLOSSARY = {
     const track = onTrack();
     const lastU = state.updates[state.updates.length - 1];
     const desc = SM.describe(lastU, effLevel(), state);
-    const gain = total - state.contributed + state.withdrawals.filter(w => w.bucket !== 'own').reduce((a, w) => a + w.amount, 0);
     const net = state.contributed - state.withdrawals.filter(w => w.bucket !== 'own').reduce((a, w) => a + w.amount, 0);
     const per100 = net > 0 ? (total / net) * 100 : null;
     return `
       <p class="hello">Hi ${esc(state.user.name)}.</p>
       <section class="goal-card">
-        <div class="goal-top"><span class="eyebrow">${esc(state.goal.name)}</span><span class="pill ${track ? 'good' : 'warn'}">${track ? 'On track' : 'Behind plan'}</span></div>
+        <div class="goal-top"><span class="eyebrow">${esc(state.goal.name)}</span><span class="pill ${track ? 'good' : 'warn'}">${track ? 'On track' : 'A bit behind'}</span></div>
         <div class="big">${priv(total)}</div>
         <div class="progress" role="progressbar" aria-label="Progress toward ${esc(state.goal.name)}" aria-valuenow="${Math.round(p * 100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${(p * 100).toFixed(1)}%"></i></div>
-        <div class="goal-sub"><b>${Math.round(p * 100)}% of the way there</b><span>Goal: ${money(state.goal.amount)} by ${fmtYM(state.goal.date)}</span></div>
-        <p class="pace">${paceLine(total)}</p>
-        ${per100 && !ui.hide && state.week > 0 ? `<p class="per100">Every $100 you put in is now <b>$${per100.toFixed(2)}</b>.</p>` : ''}
+        <div class="goal-sub"><b>${Math.round(p * 100)}% there</b><span>${paceLine(total)}</span></div>
+        ${per100 && !ui.hide && state.week > 0 ? `<p class="per100">Every $100 you put in is now <b>$${per100.toFixed(2)}</b></p>` : ''}
       </section>
       ${pendingCard()}
+      <div class="quick">
+        <button class="btn" data-act="quick-add">Add money</button>
+        <button class="btn" data-act="go" data-v="money">Withdraw</button>
+      </div>
       ${habitsCard()}
-      ${checklistCard()}
-      <section class="card update-peek">
-        <div class="peek-head"><span class="eyebrow">Latest update · ${fmtDate(lastU.date, { month: 'short', day: 'numeric' })}</span><button class="link" data-act="go" data-v="updates">Read it</button></div>
-        <h3>${desc.title}</h3>
-        <p>${desc.body[0]}</p>
-      </section>
-      ${balancesBlock(true)}
-      <p class="fine">Need money fast? Instant withdrawals reach Venmo or your debit card in minutes, free. Growth so far: <span class="${gain >= 0 ? 'pos' : 'neg'}">${ui.hide ? priv(0) : money(gain)}</span> on ${priv(state.contributed)} deposited.</p>
       <section class="card">
-        <div class="peek-head"><h3>Recent activity</h3><button class="link" data-act="go" data-v="money">See all</button></div>
-        ${activityList(3)}
-      </section>
-      ${nextDepositCard()}
-      <section class="card">
-        <div class="peek-head"><h3>Your buckets</h3><span class="pill ${state.plan.style === 'simple' ? 'good' : 'mid'}">${state.plan.style === 'simple' ? 'Simple' : 'Guided'}</span></div>
         <ul class="bucket-list">${SM.BUCKET_ORDER.map(k => {
           const v = SM.bucketValue(state, k); const ch = bucketWeekChange(k);
           return `<li><button class="bucket-row b-${k}" data-act="go" data-v="bucket:${k}">
-            <span class="dot"></span><span class="bk-name"><b>${B[k].name}</b><small>${B[k].horizon} · ${state.split[k]}% of deposits</small></span>
-            <span class="bk-val"><b>${priv(v)}</b>${ch === null ? '<small>&nbsp;</small>' : `<small class="${ch >= 0 ? 'pos' : 'neg'}">${pct(ch)} this week</small>`}</span><span class="chev" aria-hidden="true">›</span></button></li>`;
+            <span class="dot"></span><span class="bk-name"><b>${B[k].name}</b><small>${B[k].horizon}</small></span>
+            <span class="bk-val"><b>${priv(v)}</b>${ch === null ? '<small>&nbsp;</small>' : `<small class="${ch >= 0 ? 'pos' : 'neg'}">${pct(ch)}</small>`}</span><span class="chev" aria-hidden="true">›</span></button></li>`;
         }).join('')}</ul>
       </section>
-      ${SM.ownValue(state) > 0 ? (() => { const v = SM.ownValue(state), c = SM.ownCost(state); return `<section class="card">
-        <div class="peek-head"><h3>Your own picks</h3><button class="link" data-act="stock-picks">See stocks</button></div>
-        <div class="plan-hold"><div class="hold"><span>${Object.keys(state.own.holdings).length} compan${Object.keys(state.own.holdings).length === 1 ? 'y' : 'ies'} you bought yourself</span><b>${priv(v, true)}</b></div>
-        <p class="hint"><span class="${v - c >= 0 ? 'pos' : 'neg'}">${ui.hide ? priv(0) : money(v - c, true)} (${pct(c > 0 ? v / c - 1 : 0)})</span> since you bought. Not counted toward your ${esc(state.goal.name)}.</p></div>
-      </section>`; })() : ''}
-      ${inviteCard()}
-      <section class="card"><h3>Your money over time</h3>${historySVG(state.history)}</section>`;
+      <button class="card update-peek as-link" data-act="go" data-v="updates">
+        <span class="eyebrow">This week</span>
+        <b>${desc.title}</b>
+        <span class="link">Read update ›</span>
+      </button>`;
   }
 
   function viewBucket(k) {
@@ -2008,10 +2084,10 @@ SM.GLOSSARY = {
         <header><b>${esc(f.n)}</b><span class="pill mid">Fund</span></header>
         <p>${esc(f.what)}</p>
         <div class="facts"><span><small>What it holds</small>${esc(f.s)}</span><span><small>Your share</small>${money(it.value)}</span></div>
-        ${k === 'long' ? `<p class="hint">This ${T('index fund', 'index fund')} keeps your money ${T('diversified')} across 500 companies.</p>` : ''}
+
       </article>`; }).join('')}
       ${k === 'long' ? (stocks.length ? `<h3 class="section-h">Stocks you approved (${state.plan.picks}% of this bucket)</h3>
-      <p class="hint">Every one passed our screen of company filings. Our system watches each for unusual moves and tells you whether to hold or sell. We never guarantee a return.</p>
+      <p class="hint">Each passed our checks. We watch them for big moves.</p>
       <div class="co-cards">${stocks.map(it => {
         const c = SM.byTicker[it.t]; const m = SM.metricsFor(state, c); const f = state.market.fund[c.t];
         return `<article class="co-card">
@@ -2029,7 +2105,7 @@ SM.GLOSSARY = {
       <details class="skipped"><summary>Companies our screen skipped (${scr.weak.length + scr.excluded.length})</summary>
         <ul>${scr.weak.map(w => `<li><b>${esc(w.c.n)}</b>: ${w.why.metric === 'margin' ? `losing money (margin ${w.why.val}%)` : `too much debt (debt to equity ${w.why.val})`}</li>`).join('')}
         ${scr.excluded.map(c => `<li><b>${esc(c.n)}</b>: you asked us to skip ${c.ind && state.prefs.industries.includes(c.ind) ? esc(c.ind.toLowerCase()) : 'this company'}</li>`).join('')}</ul>
-      </details>` : `<p class="infobox">Your Simple plan keeps this bucket in the index fund only. Switch to Guided on the Goal tab if you'd like up to 20% in stocks we recommend.</p>`) : ''}`;
+      </details>` : `<p class="infobox">Simple plan: index fund only. Switch to Guided on the Goal tab to add stocks.</p>`) : ''}`;
   }
 
   // ---------- stocks tab ----------
@@ -2092,7 +2168,7 @@ SM.GLOSSARY = {
     const ownV = SM.ownValue(state), ownC = SM.ownCost(state);
     return `
       <h2>Stocks</h2>
-      ${state.plan.style === 'simple' ? '<p class="infobox">Your Simple plan holds funds only, so none of these are in your buckets. Browse them, or buy a few dollars yourself. We suggest keeping your own picks under 10% of your money.</p>' : ''}
+      ${state.plan.style === 'simple' ? '<p class="infobox">Your Simple plan holds funds only. Browse, or buy a little yourself.</p>' : ''}
       <section class="mkt">
         <div class="row"><span class="label">Market trend · past month</span><b class="big-pct ${avg >= 0 ? 'pos' : 'neg'}">${pct(avg)}</b></div>
         <p class="hint">${risers} of ${moves.length} companies rose over the past 4 weeks. Average of every company we follow, weighted equally.</p>
@@ -2197,27 +2273,29 @@ SM.GLOSSARY = {
     const g = ui.goalDraft || (ui.goalDraft = { monthly: state.monthly, long: state.split.long, medium: state.split.medium, short: state.split.short, style: state.plan.style, risk: state.plan.risk });
     const pv = SM.totalValue(state);
     const changed = g.monthly !== state.monthly || SM.BUCKET_ORDER.some(k => g[k] !== state.split[k]) || g.style !== state.plan.style || g.risk !== state.plan.risk;
+    const peer = SM.peers(state.survey, goalMonths(), { beginner: 'never', intermediate: 'some', advanced: 'comfortable' }[state.user.level]);
+    const got = new Set(state.milestones.map(x => x.m));
     return `
       <h2>${esc(state.goal.name)}</h2>
-      <p class="sub">${money(state.goal.amount)} by ${fmtYM(state.goal.date)} · ${goalMonths()} months to go</p>
+      <p class="sub">${money(state.goal.amount)} by ${fmtYM(state.goal.date)}</p>
+      <div class="milestones" aria-label="Milestones">${SM.MILESTONES.map(m => `<span class="ms ${got.has(m) ? 'on' : ''}">${got.has(m) ? '✓ ' : ''}${Math.round(m * 100)}%</span>`).join('')}</div>
       <section class="card">
-        <label class="field"><span>Monthly deposit <output id="g-monthly-out" class="out">${money(g.monthly)}</output></span>
+        <h3>Your risk</h3>
+        ${riskDial(g.risk, peer.risk, 'g-set-risk')}
+        ${styleCards(g.style, 'g-style', peer)}
+      </section>
+      <section class="card">
+        <label class="field"><span>Each month <output id="g-monthly-out" class="out">${money(g.monthly)}</output></span>
         <input id="g-monthly" type="range" min="0" max="2000" step="25" value="${g.monthly}"></label>
         <div id="g-live">${liveProjection(pv, g.monthly, state.goal.date, state.goal.amount, state.date)}</div>
       </section>
       <section class="card">
-        <h3>Your plan</h3>
-        ${styleCards(g.style, 'g-style')}
-        ${riskControl('g-risk', g.risk, g.style)}
-        ${peersCard(state.survey, g.risk)}
-      </section>
-      <section class="card">
-        <h3>How each deposit is split</h3>
-        ${splitControls('g', g)}
-        <div id="g-split">${splitCards(g, 0)}</div>
+        <h3>Your split</h3>
+        <div id="g-bar">${splitBar(g)}</div>
+        <details class="adjust"><summary>Adjust the split</summary>${splitControls('g', g)}</details>
       </section>
       <button class="btn primary wide" data-act="save-goal" ${changed && splitTotal(g) === 100 ? '' : 'disabled'}>Save changes</button>
-      <p class="fine">Changes you make here happen right away. You decided, so there's nothing to approve.</p>`;
+      <section class="card"><h3>Your money over time</h3>${historySVG(state.history)}</section>`;
   }
 
   // Every reading level is included for everyone.
@@ -2247,6 +2325,23 @@ SM.GLOSSARY = {
       ${ui.reply === i ? `<div class="reply-box"><label class="field"><span>Message ${SM.TEAM.name.split(' ')[0]}</span><textarea id="reply-text" placeholder="Ask anything about this week or your plan"></textarea></label><div class="row-btns"><button class="btn primary small" data-act="reply-send">Send</button><button class="btn ghost small" data-act="reply-cancel">Cancel</button></div></div>` : ''}`;
   }
 
+  // Key numbers for an update, shown as small chips so the card reads at a glance.
+  function updateChips(u) {
+    if (u.kind !== 'week') return '';
+    const r = u.start > 0 ? u.gain / u.start : 0;
+    const chips = [`<span class="kchip ${r >= 0 ? 'pos' : 'neg'}">${pct(r)} this week</span>`];
+    if (u.per100) chips.push(`<span class="kchip">$100 → $${u.per100.toFixed(2)}</span>`);
+    if (u.streak > 1) chips.push(`<span class="kchip">${u.streak}-week streak</span>`);
+    if (u.milestone) chips.push(`<span class="kchip good">${Math.round(u.milestone * 100)}% milestone</span>`);
+    return `<div class="kchips">${chips.join('')}</div>`;
+  }
+  function alertShort(a) {
+    const nm = esc(SM.byTicker[a.t].n), mv = `${a.ret < 0 ? 'dropped' : 'jumped'} ${Math.abs(a.ret * 100).toFixed(0)}%`;
+    return a.verdict === 'hold'
+      ? `<p class="alert-short"><span class="alert-line hold">Hold</span><b>${nm}</b> ${mv}. Nothing changed at the company.</p>`
+      : `<p class="alert-short"><span class="alert-line sell">Sell?</span><b>${nm}</b> ${mv} and ${a.weak.metric === 'margin' ? 'is now losing money' : 'took on too much debt'}.</p>`;
+  }
+
   function viewUpdates() {
     const lvl = effLevel();
     const list = state.updates.map((u, i) => ({ u, i })).reverse();
@@ -2254,20 +2349,23 @@ SM.GLOSSARY = {
     return `
       <h2>Updates</h2>
       ${levelSeg()}
-      <p class="hint">Switch levels to see the same week explained three ways.${lvl === 'beginner' ? ' Tap an underlined word for a definition.' : ''}</p>
       <div class="updates">${list.map(({ u, i }) => {
         const d = SM.describe(u, lvl, state);
         const note = teamNote(u);
         const ask = state.pending && i === latest && u.proposal;
         return `<article class="update">
-          <div class="u-meta"><span class="tag">${d.tag}</span><span>${fmtDate(u.date)}</span></div>
+          <div class="u-meta"><span class="tag">${d.tag}</span><span>${fmtDate(u.date, { month: 'short', day: 'numeric' })}</span></div>
           <h3>${d.title}</h3>
-          ${note ? `<p class="coach-note">${note}</p>` : ''}
-          ${d.body.map(p => p.startsWith('<div') ? p : `<p>${p}</p>`).join('')}
-          ${d.trades.length ? `<ul class="trades">${d.trades.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}
-          ${ask ? `<div class="suggest-inline"><ul class="trades">${state.pending.trades.map(t => `<li>${SM.suggestLine(t, lvl)}</li>`).join('')}</ul>
-            <div class="row-btns"><button class="btn primary small" data-act="approve">Approve</button><button class="btn ghost small" data-act="skip">Not now</button></div></div>` : ''}
-          ${signature(i)}
+          ${updateChips(u)}
+          ${(u.alerts || []).map(alertShort).join('')}
+          ${ask ? `<div class="suggest-inline"><span><b>Your call:</b> ${state.pending.trades.map(t => `${t.side} ${esc(SM.byTicker[t.t].n)}`).join(', ')}?</span>
+            <div class="row-btns"><button class="btn primary small" data-act="approve">Yes, do it</button><button class="btn ghost small" data-act="skip">Keep as is</button></div></div>` : ''}
+          <details class="more"><summary>Read more</summary>
+            ${note ? `<p class="coach-note">${note}</p>` : ''}
+            ${d.body.map(p => p.startsWith('<div') ? p : `<p>${p}</p>`).join('')}
+            ${d.trades.length ? `<ul class="trades">${d.trades.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}
+            ${signature(i)}
+          </details>
         </article>`;
       }).join('')}</div>`;
   }
@@ -2278,7 +2376,7 @@ SM.GLOSSARY = {
     return `<div class="taxnote"><span class="label">Tax estimate</span>
       ${e.gain < 1 ? `<p>This withdrawal is almost all money you put in, so we expect little or no tax.</p>`
         : `<p>About <b>${money(e.gain, true)}</b> of this is investment gain. Estimated tax: <b>about ${money(e.tax, true)}</b> at a ${Math.round(e.rate * 100)}% ${e.longTerm ? 'long-term' : 'short-term'} rate.</p>`}
-      <p class="fine">An estimate, not tax advice. It assumes a ${Math.round(SM.TAX.shortTerm * 100)}% tax bracket. You'll get the exact figures on your yearly tax form.</p></div>`;
+      <p class="fine">An estimate, not tax advice.</p></div>`;
   }
 
   function depositWhere(d) {
@@ -2306,8 +2404,8 @@ SM.GLOSSARY = {
         ${wd.confirm ? `
           <div class="confirm">
             <p>Withdraw <b>${money(amt, true)}</b> from your ${B[wd.bucket].name.toLowerCase()} bucket?</p>
-            <p>It reaches ${instant ? 'your debit card or Venmo' : 'your bank account'} ${when}. No fees.</p>
-            ${wd.bucket === 'long' ? '<p class="hint">This sells part of your long-term investments. If the market is down, that locks in the dip. Your short-term bucket is the better place for quick cash.</p>' : ''}
+            <p>Arrives ${when}. Free.</p>
+            ${wd.bucket === 'long' ? '<p class="hint">Tip: short term is better for quick cash.</p>' : ''}
             ${taxNote(wd.bucket, amt)}
             <div class="row-btns"><button class="btn primary" data-act="wd-do">Confirm withdrawal</button><button class="btn ghost" data-act="wd-cancel">Go back</button></div>
           </div>` : `
@@ -2317,12 +2415,11 @@ SM.GLOSSARY = {
           <label class="field"><span>From</span><select id="wd-bucket">${SM.BUCKET_ORDER.map(k => `<option value="${k}" ${wd.bucket === k ? 'selected' : ''}>${B[k].name} (${money(SM.withdrawable(state, k))} ready)</option>`).join('')}</select></label>
           <label class="field"><span>Amount</span><div class="money-input"><i>$</i><input id="wd-amount" type="number" inputmode="decimal" min="1" step="1" placeholder="0" value="${esc(wd.amount)}"><button type="button" class="link" data-act="wd-all">All ${money(bv, true)}</button></div></label>
           <p class="field-error" id="wd-err" role="alert" ${over ? '' : 'hidden'}>${wdError(bv)}</p>
-          <p class="arrival">Arrives ${when} · No fees · No questions asked</p>
+          <p class="arrival">Arrives ${when}. Free.</p>
           <button class="btn primary wide" data-act="wd-review" ${amt >= 1 ? '' : 'disabled'}>Review withdrawal</button>`}
       </section>
       ${state.withdrawals.length ? `<section class="card"><h3>Withdrawals</h3><ul class="wd-list">${state.withdrawals.map(w => `<li><span><b>${money(w.amount, true)}</b><small>${w.bucket === 'own' ? `Sold ${esc(coName(w.t))}` : B[w.bucket].name} · ${w.method === 'bank' ? 'bank' : 'instant'} · ${fmtDate(w.requested, { month: 'short', day: 'numeric' })}</small></span><span class="pill ${w.status === 'Arrived' ? 'good' : 'mid'}">${w.status === 'Arrived' ? 'Arrived' : 'Arrives ' + fmtDate(w.arrives, { month: 'short', day: 'numeric' })}</span></li>`).join('')}</ul></section>` : ''}
-      <section class="card"><h3>All activity</h3>${activityList(10)}
-        <p class="fine">Deposits are invested right away and can be withdrawn right away. We cover the time it takes for bank transfers to clear.</p></section>
+      <section class="card"><h3>Activity</h3>${activityList(6)}</section>
       <section class="card">
         <h3>Add money</h3>
         ${s.status === 'canceled' ? '<p class="hint">Turn your account back on in Settings to add money.</p>' : `
@@ -2331,7 +2428,7 @@ SM.GLOSSARY = {
           <label class="field"><span>Into</span><select id="add-bucket">${SM.BUCKET_ORDER.map(k => `<option value="${k}" ${ui.add.bucket === k ? 'selected' : ''}>${B[k].name}</option>`).join('')}</select></label>
         </div>
         <button class="btn wide" data-act="add-do" ${Number(ui.add.amount) >= 1 ? '' : 'disabled'}>Add money</button>
-        <p class="fine">Your automatic deposit: ${money(state.monthly)} a month, split ${state.split.long}/${state.split.medium}/${state.split.short}. Change it on the Goal tab.</p>`}
+        <p class="fine">Auto-deposit: ${money(state.monthly)} a month.</p>`}
       </section>`;
   }
 
@@ -2367,33 +2464,32 @@ SM.GLOSSARY = {
         <div class="seg two" role="radiogroup" aria-label="Approval">
           ${[[false, 'Ask me first'], [true, 'Do it for me']].map(([v, l]) => `<button role="radio" aria-checked="${state.plan.auto === v}" class="${state.plan.auto === v ? 'on' : ''}" data-act="set-auto" data-v="${v ? 'auto' : 'ask'}">${l}</button>`).join('')}
         </div>
-        <p class="hint">${state.plan.auto ? 'We make stock changes for you and explain each one in your update. Funds and deposits always follow your plan.' : 'You approve every stock trade. If you don\'t answer within a week, nothing changes.'}${state.plan.style === 'simple' ? ' Your Simple plan has no stock trades, so this only matters on Guided.' : ''}</p>
+        <p class="hint">${state.plan.auto ? 'We trade and tell you after.' : 'You OK every trade.'}</p>
       </section>
       <section class="card">
         <h3>Saving habits</h3>
-        ${toggleRow('tog-remind', state.plan.remind, 'Payday reminders', 'A nudge on payday, plus a cheer when your streak grows')}
-        ${toggleRow('tog-stepup', state.plan.stepUp, 'Raise my deposit by $25 every 6 months', 'Small raises you set once and barely notice. Turn off any time.')}
+        ${toggleRow('tog-remind', state.plan.remind, 'Payday reminders', 'A nudge on payday')}
+        ${toggleRow('tog-stepup', state.plan.stepUp, 'Add $25 every 6 months', 'Small raises you barely notice')}
       </section>
       <section class="card">
         <div class="peek-head"><h3>Your fee</h3>${fee.employer ? '<span class="pill good">Employer benefit</span>' : ''}</div>
-        ${fee.employer ? `<p><b>${esc(fee.employer)}</b> pays your fee as a financial-wellness benefit. You pay $0. They never see your balance or your goal.</p>`
-          : `<p>At your balance of ${money(total)}, the fee is <b>${feeText(total)}</b>, about ${money(yearly / 12, true)} a month.</p>`}
-        <div class="tbl-wrap"><table class="mini"><thead><tr><th>Balance</th><th>Per year</th><th>Rate</th></tr></thead><tbody>
-          ${SM.FEE_EXAMPLES.map(a => `<tr><td>${money(a)}</td><td>${money(SM.yearlyFee(a))}</td><td>${(SM.yearlyFee(a) / a * 100).toFixed(2)}%</td></tr>`).join('')}
-        </tbody></table></div>
-        ${fee.freeUntil && fee.freeUntil >= state.date ? `<p class="hint">No fee until ${fmtDate(fee.freeUntil, { month: 'short', day: 'numeric' })}, thanks to your invites.</p>` : ''}
-        ${fee.charges.length ? `<ul class="bills">${fee.charges.slice(-4).reverse().map(b => `<li><span>${fmtDate(b.date)}</span><b>${b.payer === 'employer' ? 'Paid by employer' : b.payer === 'referral' ? 'Free month' : '$' + b.amount.toFixed(2)}</b></li>`).join('')}</ul>` : ''}
+        ${fee.employer ? `<p><b>$0.</b> ${esc(fee.employer)} pays it. They never see your balance.</p>`
+          : `<p><b>${feeText(total)}</b> at your balance.</p>`}
+        <details class="adjust"><summary>See the fee table</summary><div class="tbl-wrap"><table class="mini"><thead><tr><th>Balance</th><th>Per year</th></tr></thead><tbody>
+          ${SM.FEE_EXAMPLES.map(a => `<tr><td>${money(a)}</td><td>${money(SM.yearlyFee(a))}</td></tr>`).join('')}
+        </tbody></table></div></details>
+        ${fee.freeUntil && fee.freeUntil >= state.date ? `<p class="hint">Free until ${fmtDate(fee.freeUntil, { month: 'short', day: 'numeric' })}.</p>` : ''}
         ${fee.employer ? '' : `<label class="field"><span>Employer code</span><div class="money-input"><input id="set-employer" type="text" placeholder="From your HR team" autocomplete="off"><button type="button" class="link" data-act="set-employer">Add</button></div></label>`}
       </section>
       <section class="card">
         <h3>Update reading level</h3>
         ${levelSeg()}
-        <p class="hint">${lvl === 'beginner' ? 'Plain words, every term explained.' : lvl === 'intermediate' ? 'Short updates with the key numbers.' : 'Full numbers: bucket returns, trade reasons, report changes.'}</p>
+        <p class="hint">${lvl === 'beginner' ? 'Plain words.' : lvl === 'intermediate' ? 'Key numbers.' : 'All the numbers.'}</p>
       </section>
       <section class="card">
-        <h3>Companies you don't want to own</h3>
+        <h3>Skip industries or companies</h3>
         <div class="chips">${SM.INDUSTRIES.map(i => `<button type="button" class="chip ${pd.industries.includes(i) ? 'on' : ''}" data-act="ptog-ind" data-v="${i}" aria-pressed="${pd.industries.includes(i)}">${i}</button>`).join('')}</div>
-        <label class="field"><span>Specific companies (up to 3)</span>
+        <label class="field"><span>Companies (up to 3)</span>
           <select id="p-company" ${pd.companies.length >= 3 ? 'disabled' : ''}><option value="">Choose a company…</option>
           ${SM.COMPANIES.filter(c => !pd.companies.includes(c.t)).map(c => `<option value="${c.t}">${esc(c.n)}</option>`).join('')}</select></label>
         <div class="chips">${pd.companies.map(t => `<button type="button" class="chip on" data-act="prm-company" data-v="${t}" aria-label="Remove ${esc(SM.byTicker[t].n)}">${esc(SM.byTicker[t].n)} ✕</button>`).join('')}</div>
@@ -2402,18 +2498,16 @@ SM.GLOSSARY = {
       <section class="card">
         <h3>Appearance</h3>
         ${themeSeg('theme-settings')}
-        <p class="hint">${theme === 'system' ? 'Matches your device: light by day, dark if your phone is set to dark.' : theme === 'dark' ? 'Dark theme is on.' : 'Light theme is on.'}</p>
+
       </section>
       <section class="card">
-        <h3>App tour</h3>
-        <p class="hint">A quick look at where everything is.</p>
-        <button class="btn wide" data-act="tour-start">Take the tour again</button>
+        <button class="btn wide" data-act="tour-start">Take the app tour again</button>
       </section>
       <section class="card">
         <h3>Talk to a person</h3>
-        <p>Reply to any weekly update to message ${SM.TEAM.name.split(' ')[0]}, or email <span class="select-all">help@stockmanager.example</span>. A team member ${SM.TEAM.replies}.</p>
-        <p class="fine">Prototype contact. Names and the address are placeholders.</p>
+        <p>Reply to any update, or email <span class="select-all">help@stockmanager.example</span>.</p>
       </section>
+      ${inviteCard()}
       <section class="card"><h3>Your account</h3>${accountBody}</section>`;
   }
 
@@ -2476,17 +2570,20 @@ SM.GLOSSARY = {
         <div class="stack"><span class="label">Appearance</span>${themeSeg('theme-demo')}</div>
         <details class="demo-guide" ${on ? '' : 'open'}><summary>Things to try</summary>
           <ol>
-            <li>Sign up: answer the 4-question survey and see the plan we suggest, then change it.</li>
-            <li>Or open Jordan's sample, which has a suggestion waiting. Approve it or tap Not now.</li>
+            <li>Sign up: answer 4 quick questions (one per screen), then turn the color-coded risk dial.</li>
+            <li>Or open Jordan's sample, which has a decision waiting. Tap Yes or Keep as is.</li>
             <li>Press <b>Sudden drop</b>, then <b>Next week</b>, and read the hold-or-sell note.</li>
-            <li>Tap <b>+$25</b> on Home to boost this week, and watch the streak and milestones.</li>
+            <li>Tap <b>+$25</b> on Home to boost this week. Milestones are on the Goal tab.</li>
             <li>Withdraw from the short-term bucket: it reaches Venmo or a debit card in minutes.</li>
-            <li>Switch between Simple and Guided on the Goal tab.</li>
+            <li>Turn the risk dial on the Goal tab and switch between Simple and Guided.</li>
             <li>Look at the fee in Settings, then open the employer view.</li>
           </ol>
         </details>
         <details class="demo-ux"><summary>What changed in v5 (professor feedback)</summary>
           <ol>
+            <li><b>Less to read.</b> One survey question per screen. Home shows only your goal, any decision waiting, and your buckets. Updates show key numbers, with the full story behind "Read more".</li>
+            <li><b>A risk dial you control.</b> Five color-coded levels, green (steady) to red (max growth), with what a rough year could look like. Moving it changes your split.</li>
+            <li><b>Your choice, with a nudge.</b> The dial starts where people like you usually land, and choices show what similar members picked. The person always makes the call. (People-like-you numbers are illustrative.)</li>
             <li><b>We suggest, you decide.</b> Stock trades wait for your OK. "Do it for me" is a choice, not the default.</li>
             <li><b>A survey and a risk slider.</b> Four questions about income, pay, savings and how you'd react to a drop lead to a suggested plan, with the reasons shown.</li>
             <li><b>People like you.</b> What similar members chose (illustrative numbers in the demo).</li>
@@ -2509,14 +2606,14 @@ SM.GLOSSARY = {
   // ---------- render ----------
   // ---------- guided tour: shown once after sign-up, can be skipped, replayable from Settings ----------
   const TOUR = [
-    { sel: '.hero, .goal-card', title: 'Your goal', text: () => `This is your ${esc(state.goal.name)}. It fills up as you save and shows when you could reach it.` },
-    { sel: '.suggest', title: 'Suggestions wait for you', text: () => 'When our system wants to change a stock, it asks here first and explains why. Nothing moves without your OK.' },
-    { sel: '.habits', title: 'Your saving streak', text: () => 'Every week with a deposit grows your streak. Tap a boost to add a little extra.' },
-    { sel: '.bucket-list', title: 'Your buckets', text: () => 'Each deposit is split by when you need the money. Tap a bucket to see what it holds and why.' },
-    { sel: '.tabbar [data-v="updates"]', title: 'Weekly updates', text: () => 'Every week we explain what happened with your money, in plain words. Pick your reading level there.' },
-    { sel: '.tabbar [data-v="goal"]', title: 'Your plan', text: () => 'Change your monthly deposit, your comfort with risk, or switch between Simple and Guided.' },
-    { sel: '.tabbar [data-v="money"]', title: 'Money', text: () => 'Add money or withdraw. Instant withdrawals reach Venmo or your debit card in minutes, free.' },
-    { sel: '.topbar [data-v="settings"]', title: 'Settings', text: () => 'Choose "Ask me first" or "Do it for me", see your fee, and replay this tour.' }
+    { sel: '.hero, .goal-card', title: 'Your goal', text: () => 'It fills up as you save.' },
+    { sel: '.suggest', title: 'Suggestions wait for you', text: () => 'Any change waits here for your OK.' },
+    { sel: '.habits', title: 'Your saving streak', text: () => 'Save every week to grow your streak.' },
+    { sel: '.bucket-list', title: 'Your buckets', text: () => 'Your money, split by when you need it. Tap one to look inside.' },
+    { sel: '.tabbar [data-v="updates"]', title: 'Weekly updates', text: () => 'A short note on your money every week.' },
+    { sel: '.tabbar [data-v="goal"]', title: 'Your plan', text: () => 'Change your risk or monthly amount any time.' },
+    { sel: '.tabbar [data-v="money"]', title: 'Money', text: () => 'Add or take out money. Instant and free.' },
+    { sel: '.topbar [data-v="settings"]', title: 'Settings', text: () => 'Your fee, reminders and this tour.' }
   ];
   function startTour() {
     if (!state) return;
@@ -2600,16 +2697,24 @@ SM.GLOSSARY = {
 
   function validateStep() {
     const d = ui.draft;
-    if (ui.step === 2 && Object.values(d.survey).some(v => !v)) return 'Answer all four questions so we can suggest a plan.';
-    if (ui.step === 3) {
+    if (ui.step >= 2 && ui.step <= 5 && !d.survey[SURVEY[ui.step - 2][0]]) return 'Pick one to keep going.';
+    if (ui.step === 6) {
       if (!(d.amount >= 100)) return 'Enter a goal of at least $100.';
-      if (!d.date || SM.addMonthsYM(todayISO(), 1) > d.date) return 'Pick a date at least a month from now.';
-      if (!d.goalName.trim()) return 'Give your goal a name, like "House fund".';
+      if (!d.date || SM.addMonthsYM(todayISO(), 1) > d.date) return 'Pick a date at least a month away.';
     }
-    if (ui.step === 4 && splitTotal(d.split) !== 100) return `Your split adds up to ${splitTotal(d.split)}%. Set the buckets you want so they total 100%.`;
-    if (ui.step === 5 && !(d.start >= 0)) return 'Enter a starting deposit of $0 or more.';
-    if (ui.step === 5 && d.start + d.monthly <= 0) return 'Add a starting deposit or a monthly amount so there is something to invest.';
+    if (ui.step === 8 && splitTotal(d.split) !== 100) return `Your split adds up to ${splitTotal(d.split)}%. Make it 100%.`;
+    if (ui.step === 9 && !(d.start >= 0)) return 'Enter $0 or more to start.';
+    if (ui.step === 9 && d.start + d.monthly <= 0) return 'Add a starting amount or a monthly amount.';
     return '';
+  }
+
+  // Moves to the next screen. Arriving at the dial the first time, it starts where people like you usually land.
+  function obAdvance() {
+    const d = ui.draft;
+    ui.step++; ui.whyOpen = false;
+    if (ui.step === 7 && !d.riskSet) { const p = draftPeers(); d.risk = p.risk; d.style = p.style; }
+    if (ui.step >= 7) syncSplit(d);
+    render(); $app.scrollTop = 0;
   }
 
   const actions = {
@@ -2617,19 +2722,14 @@ SM.GLOSSARY = {
       const d = loadDraft();
       ui.draft = d ? Object.assign(defaultDraft(), d.draft) : defaultDraft();
       ui.draft.split = fixSplit(ui.draft.split);
-      ui.step = d ? d.step : 1; ui.resumed = !!d; ui.error = ''; ui.view = 'onboard'; render();
+      ui.step = d ? Math.min(d.step, STEPS) : 1; ui.resumed = !!d; ui.error = ''; ui.whyOpen = false; ui.view = 'onboard'; render();
     },
     'to-welcome': () => { ui.view = 'welcome'; render(); },
-    'ob-back': () => { ui.step = Math.max(1, ui.step - 1); ui.error = ''; render(); },
+    'ob-back': () => { ui.step = Math.max(1, ui.step - 1); ui.error = ''; ui.whyOpen = false; render(); },
     'ob-next': () => {
       ui.error = validateStep();
       if (ui.error) return render();
-      if (ui.step < STEPS) {
-        ui.step++;
-        // Arriving at the plan step for the first time: fill in our suggestion. The person can change all of it.
-        if (ui.step === 4 && !ui.draft.planSet) applyRec(ui.draft);
-        render(); $app.scrollTop = 0; return;
-      }
+      if (ui.step < STEPS) return obAdvance();
       const d = ui.draft;
       if (!d.name.trim()) d.name = 'there';
       d.level = { never: 'beginner', some: 'intermediate', comfortable: 'advanced' }[d.experience];
@@ -2639,10 +2739,24 @@ SM.GLOSSARY = {
       go('home');
       startTour();
     },
-    sv: v => { const [k, val] = v.split(':'); ui.draft.survey[k] = val; ui.draft.planSet = false; ui.error = ''; render(); },
-    'use-rec': () => { applyRec(ui.draft); render(); },
+    why: () => { ui.whyOpen = !ui.whyOpen; render(); },
+    exp: v => { ui.draft.experience = v; render(); },
+    // Survey answers move straight to the next question, like a quiz.
+    sv: v => {
+      const [k, val] = v.split(':'); ui.draft.survey[k] = val; ui.error = ''; saveDraft(); render();
+      clearTimeout(actions.sv.t); actions.sv.t = setTimeout(() => { if (ui.view === 'onboard' && ui.step >= 2 && ui.step <= 5) obAdvance(); }, 220);
+    },
+    'ob-set-risk': v => { const d = ui.draft; d.risk = Number(v); d.riskSet = true; syncSplit(d); render(); },
     'ob-style': v => { ui.draft.style = v; render(); },
+    'ob-auto': v => { ui.draft.auto = v === 'auto'; render(); },
+    'quick-add': () => { go('money'); const i = document.getElementById('add-amount'); if (i) { i.scrollIntoView({ block: 'center' }); i.focus(); } },
+    'emp-code': () => { ui.empOpen = true; render(); const i = document.getElementById('ob-employer'); if (i) i.focus(); },
     'g-style': v => { ui.goalDraft.style = v; render(); },
+    'g-set-risk': v => {
+      const g = ui.goalDraft; g.risk = Number(v);
+      Object.assign(g, SM.splitFor(g.risk, goalMonths(), state.survey.cushion).split);
+      render();
+    },
     theme: v => {
       theme = v;
       try { if (v === 'system') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, v); } catch (e) { /* storage blocked: choice lasts this visit */ }
@@ -2829,15 +2943,7 @@ SM.GLOSSARY = {
       case 'ob-employer': {
         d.employer = t.value; setHTML('fee-box', feePreview(d));
         const emp = SM.EMPLOYERS[t.value.trim().toUpperCase()];
-        setHTML('emp-note', emp ? `<b>${esc(emp.name)}</b> pays your fee as a financial-wellness benefit. They never see your balance.` : 'If your employer offers Stock Manager, they pay the fee. Try <b>BRIGHTLINE</b> in this demo.');
-        break;
-      }
-      case 'ob-risk': case 'g-risk': {
-        const s = id === 'ob-risk' ? d : ui.goalDraft;
-        s.risk = Number(t.value);
-        setOut(id + '-out', `${s.risk} · ${SM.RISK[s.risk].name}`);
-        setHTML(id + '-note', riskNote(s.risk, s.style));
-        if (id === 'g-risk') syncGoalSave();
+        setHTML('emp-note', emp ? `${esc(emp.name)} pays your fee.` : 'Try <b>BRIGHTLINE</b> in this demo.');
         break;
       }
       case 'ob-long': case 'ob-medium': case 'ob-short': case 'g-long': case 'g-medium': case 'g-short': {
@@ -2848,7 +2954,8 @@ SM.GLOSSARY = {
         setOut(id + '-out', s[k] + '%');
         const tot = document.getElementById(p + '-total');
         if (tot) { const n = splitTotal(s); tot.textContent = totalText(n); tot.classList.toggle('ok', n === 100); }
-        setHTML(p === 'ob' ? 'split-live' : 'g-split', splitCards(s, p === 'ob' ? d.start : 0));
+        if (p === 'ob') d.splitTouched = true;
+        setHTML(p + '-bar', splitBar(s));
         if (p === 'g') syncGoalSave();
         break;
       }
