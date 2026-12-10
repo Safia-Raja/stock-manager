@@ -10,7 +10,7 @@ Everything in the prototypes is simulated: no real money, prices or companies.
 
 | Folder | What it is |
 |---|---|
-| `prototype-v5/` | **The current prototype.** Built from v2 with the professor's Activity 3 feedback: survey and risk slider, Simple or Guided plans, trades you approve, a balance-based fee, employer benefit, instant withdrawals and saving streaks. |
+| `prototype-v5/` | **The current prototype.** Built from v2 with the professor's Activity 3 feedback: survey and a risk dial that also sets the stock share, trades you approve, a balance-based fee, employer benefit, instant withdrawals and saving streaks. |
 | `prototype-v4/` | A cleaner, more professional visual pass (built from v3). |
 | `prototype-v3/` | A more visual pass with a house hero and colored buckets (built from v2). |
 | `prototype-v2/` | v1 plus UX research fixes: "why we ask", saved sign-up, undo, guided tour. |

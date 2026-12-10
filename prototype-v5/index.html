@@ -811,7 +811,7 @@ SM.FUNDS = [
 SM.FUND_OF = { short: 'TRSY', medium: 'BLND', long: 'SP5X' };
 
 // The risk dial, 1 to 5. The person sets it. Each level sets the bucket split and,
-// on Guided, the share of the long-term bucket in individual stocks.
+// the share of the long-term bucket in individual stocks (none at the steadiest level).
 // bad: an example rough year for $1,000 at this level. Examples, not promises.
 SM.RISK = [
   null,
@@ -1199,18 +1199,16 @@ SM.GLOSSARY = {
     if (experience === 'never') risk = Math.min(risk, 4);
     if (months <= 36) risk = Math.min(risk, 2);
     const inc = { u50: 0, '50to80': 1, '80to120': 2, o120: 3 }[sv.income] || 0;
-    const style = risk <= 2 ? 'simple' : 'guided';
     return {
-      risk, style,
+      risk,
       pctRisk: 54 + ((risk * 7 + inc * 5) % 15),
-      pctStyle: style === 'guided' ? Math.min(78, 52 + risk * 5 + inc * 2) : Math.min(81, 60 + (3 - risk) * 6 + inc * 2),
       monthly: [150, 250, 400, 600][inc]
     };
   };
   // Older name, kept so earlier callers still work: what people like you usually choose.
   SM.recommend = function (sv, months, experience) {
     const p = SM.peers(sv, months, experience);
-    return { risk: p.risk, style: p.style, picks: p.style === 'simple' ? 0 : SM.RISK[p.risk].picks, split: SM.splitFor(p.risk, months, sv.cushion).split };
+    return { risk: p.risk, picks: SM.RISK[p.risk].picks, split: SM.splitFor(p.risk, months, sv.cushion).split };
   };
 
   // ---------- account ----------
@@ -1228,7 +1226,7 @@ SM.GLOSSARY = {
       split: { short: draft.split.short, medium: draft.split.medium, long: draft.split.long != null ? draft.split.long : 100 - draft.split.short - draft.split.medium },
       prefs: { industries: draft.industries.slice(), companies: draft.companies.slice() },
       survey: Object.assign({}, draft.survey),
-      plan: { risk: draft.risk, style: draft.style, picks: draft.style === 'simple' ? 0 : SM.RISK[draft.risk].picks, auto: !!draft.auto, remind: true, stepUp: false },
+      plan: { risk: draft.risk, picks: SM.RISK[draft.risk].picks, auto: !!draft.auto, remind: true, stepUp: false },
       sub: { status: 'active' },
       fee: { employer: emp ? emp.name : null, next: SM.addDays(startDate, 30), charges: [], freeUntil: null, invites: 0 },
       pending: null, streak: 0, milestones: [],
@@ -1408,7 +1406,7 @@ SM.GLOSSARY = {
     state.history[state.history.length - 1] = snapshot(state);
   };
 
-  // Changes the person makes themselves (skip lists, plan style) take effect right away: they already decided.
+  // Changes the person makes themselves (skip lists, risk level) take effect right away: they already decided.
   SM.applyPrefs = function (state) {
     const trades = rebalance(state, 'long', false);
     state.pending = null;
@@ -1477,7 +1475,7 @@ SM.GLOSSARY = {
       case 'weak': return r.metric === 'margin'
         ? (level === 'beginner' ? `its newest ${T('quarterly report')} showed it is now losing money` : `margin turned negative (${r.val.toFixed(1)}%) and it failed our screen`)
         : (level === 'beginner' ? `it has taken on too much ${T('debt')}` : `debt-to-equity rose to ${r.val.toFixed(2)}, above our 2.5 limit`);
-      case 'simple': return 'you chose a plan without individual stocks, so the money moves into the S&P 500 index fund';
+      case 'simple': return 'your risk level holds no individual stocks, so the money moves into the S&P 500 index fund';
       case 'outranked': return level === 'advanced' ? `dropped to rank ${r.rank} of ${r.of} on our screen` : 'other companies now score higher on our screen';
       default: return 'our screen changed';
     }
@@ -1626,7 +1624,7 @@ SM.GLOSSARY = {
       goalType: g.type, goalName: g.name, amount: g.amount, date: SM.addMonthsYM(todayISO(), g.years * 12),
       start: 1000, monthly: 200, split: { long: 0, medium: 0, short: 0 }, industries: [], companies: [],
       survey: { income: '', steady: '', cushion: '', drop: '' },
-      risk: 3, style: 'guided', riskSet: false, splitTouched: false, auto: false, employer: ''
+      risk: 3, riskSet: false, splitTouched: false, auto: false, employer: ''
     };
   }
   function migrate(s) {
@@ -1978,12 +1976,10 @@ SM.GLOSSARY = {
     </div>`;
   }
 
-  function styleCards(style, act, peer) {
-    const opts = [['simple', 'Simple', 'Funds only. Nothing to approve.'], ['guided', 'Guided', 'Funds plus a few stocks. You OK each trade.']];
-    return `<div class="plans">${opts.map(([v, l, h]) => `<button type="button" class="plan-card ${style === v ? 'on' : ''}" data-act="${act}" data-v="${v}" aria-pressed="${style === v}">
-      <span class="p-name">${l}</span><span class="p-feat-text">${h}</span>
-      ${peer && peer.style === v ? `<span class="peer-tag">${peer.pctStyle}% of people like you</span>` : ''}</button>`).join('')}</div>`;
-  }
+  // What the risk level means for individual stocks. The dial alone decides: there is no separate plan type.
+  const stockLine = risk => SM.RISK[risk].picks
+    ? `${SM.RISK[risk].picks}% of your long-term money goes into individual stocks. The rest is in funds.`
+    : 'All funds. No individual stocks at this level.';
 
   // One colored bar for the split, with the numbers under it. Sliders are tucked away behind "Adjust".
   function splitBar(s) {
@@ -2034,17 +2030,15 @@ SM.GLOSSARY = {
       body = riskDial(d.risk, p.risk, 'ob-set-risk');
       why = 'More risk can mean more growth, and bigger drops along the way. You can change it any time.';
     } else if (step === 8) {
-      const p = draftPeers();
       const cap = SM.splitFor(d.risk, draftMonths(), d.survey.cushion).capped;
-      head = 'How hands-on do you want to be?';
-      body = `${styleCards(d.style, 'ob-style', p)}
-        <h3 class="section-h">Your split</h3>
-        <div id="ob-bar">${splitBar(d.split)}</div>
+      head = 'Here is how your money splits';
+      body = `<div id="ob-bar">${splitBar(d.split)}</div>
         ${cap && !d.splitTouched ? '<p class="hint">Your goal is close, so most of it stays out of stocks.</p>' : ''}
         <details class="adjust" ${d.splitTouched ? 'open' : ''}><summary>Adjust the split</summary>
           ${splitControls('ob', d.split)}
-        </details>`;
-      why = 'Simple keeps it all in funds. Guided adds a few stocks you approve.';
+        </details>
+        <p class="hint">${stockLine(d.risk)}</p>`;
+      why = 'Money you need sooner stays out of stocks. Your risk level sets the rest.';
     } else if (step === 9) {
       const emp = SM.EMPLOYERS[d.employer.trim().toUpperCase()];
       head = 'How much can you put in?';
@@ -2075,7 +2069,7 @@ SM.GLOSSARY = {
         <div class="summary">
           <div><span>Goal</span><b>${money(d.amount)} by ${fmtYM(d.date)}</b></div>
           <div><span>Risk</span><b style="color:var(--r${d.risk})">${SM.RISK[d.risk].name}</b></div>
-          <div><span>Plan</span><b>${d.style === 'simple' ? 'Simple' : 'Guided'}</b></div>
+          <div><span>Stocks</span><b>${SM.RISK[d.risk].picks ? SM.RISK[d.risk].picks + '% of long-term' : 'Funds only'}</b></div>
           <div><span>Monthly</span><b>${money(d.monthly)}</b></div>
         </div>`;
       why = 'Some people like to OK every trade. Others would rather not think about it. Both are fine.';
@@ -2326,7 +2320,7 @@ SM.GLOSSARY = {
       <details class="skipped"><summary>Companies our screen skipped (${scr.weak.length + scr.excluded.length})</summary>
         <ul>${scr.weak.map(w => `<li><b>${esc(w.c.n)}</b>: ${w.why.metric === 'margin' ? `losing money (margin ${w.why.val}%)` : `too much debt (debt to equity ${w.why.val})`}</li>`).join('')}
         ${scr.excluded.map(c => `<li><b>${esc(c.n)}</b>: you asked us to skip ${c.ind && state.prefs.industries.includes(c.ind) ? esc(c.ind.toLowerCase()) : 'this company'}</li>`).join('')}</ul>
-      </details>` : `<p class="infobox">Simple plan: index fund only. Switch to Guided on the Goal tab to add stocks.</p>`) : ''}`;
+      </details>` : `<p class="infobox">Your risk level holds the index fund only. Turn up the risk dial on the Goal tab to add stocks.</p>`) : ''}`;
   }
 
   // ---------- stocks tab ----------
@@ -2389,7 +2383,7 @@ SM.GLOSSARY = {
     const ownV = SM.ownValue(state), ownC = SM.ownCost(state);
     return `
       <h2>Stocks</h2>
-      ${state.plan.style === 'simple' ? '<p class="infobox">Your Simple plan holds funds only. Browse, or buy a little yourself.</p>' : ''}
+      ${!state.plan.picks ? '<p class="infobox">Your plan holds funds only. Browse, or buy a little yourself.</p>' : ''}
       <section class="mkt">
         <div class="row"><span class="label">Market trend · past month</span><b class="big-pct ${avg >= 0 ? 'pos' : 'neg'}">${pct(avg)}</b></div>
         <p class="hint">${risers} of ${moves.length} companies rose over the past 4 weeks. Average of every company we follow, weighted equally.</p>
@@ -2491,9 +2485,9 @@ SM.GLOSSARY = {
   }
 
   function viewGoal() {
-    const g = ui.goalDraft || (ui.goalDraft = { monthly: state.monthly, long: state.split.long, medium: state.split.medium, short: state.split.short, style: state.plan.style, risk: state.plan.risk });
+    const g = ui.goalDraft || (ui.goalDraft = { monthly: state.monthly, long: state.split.long, medium: state.split.medium, short: state.split.short, risk: state.plan.risk });
     const pv = SM.totalValue(state);
-    const changed = g.monthly !== state.monthly || SM.BUCKET_ORDER.some(k => g[k] !== state.split[k]) || g.style !== state.plan.style || g.risk !== state.plan.risk;
+    const changed = g.monthly !== state.monthly || SM.BUCKET_ORDER.some(k => g[k] !== state.split[k]) || g.risk !== state.plan.risk;
     const peer = SM.peers(state.survey, goalMonths(), { beginner: 'never', intermediate: 'some', advanced: 'comfortable' }[state.user.level]);
     const got = new Set(state.milestones.map(x => x.m));
     return `
@@ -2503,7 +2497,7 @@ SM.GLOSSARY = {
       <section class="card">
         <h3>Your risk</h3>
         ${riskDial(g.risk, peer.risk, 'g-set-risk')}
-        ${styleCards(g.style, 'g-style', peer)}
+        <p class="hint">${stockLine(g.risk)}</p>
       </section>
       <section class="card">
         <label class="field"><span>Each month <output id="g-monthly-out" class="out">${money(g.monthly)}</output></span>
@@ -2805,7 +2799,7 @@ SM.GLOSSARY = {
             <li>Press <b>Sudden drop</b>, then <b>Next week</b>, and read the hold-or-sell note.</li>
             <li>Tap <b>+$25</b> on Home to boost this week. Milestones are on the Goal tab.</li>
             <li>Withdraw from the short-term bucket: it reaches Venmo or a debit card in minutes.</li>
-            <li>Turn the risk dial on the Goal tab and switch between Simple and Guided.</li>
+            <li>Turn the risk dial on the Goal tab and watch the split and the stock share change.</li>
             <li>Look at the fee in Settings, then open the employer view.</li>
           </ol>
         </details>
@@ -2817,7 +2811,7 @@ SM.GLOSSARY = {
             <li><b>We suggest, you decide.</b> Stock trades wait for your OK. "Do it for me" is a choice, not the default.</li>
             <li><b>A survey and a risk slider.</b> Four questions about income, pay, savings and how you'd react to a drop lead to a suggested plan, with the reasons shown.</li>
             <li><b>People like you.</b> What similar members chose (illustrative numbers in the demo).</li>
-            <li><b>A safer option.</b> Simple holds only funds: a Treasury fund, a balanced fund and an S&P 500 index fund. Short-term money is never in stocks.</li>
+            <li><b>A safer option.</b> The steadiest risk level holds only funds: a Treasury fund, a balanced fund and an S&P 500 index fund. Short-term money is never in stocks.</li>
             <li><b>Priced for small savers.</b> The $4/$10 plans are gone. The fee follows your balance: about $1 in the first year at $50 a month.</li>
             <li><b>Employer benefit.</b> A code makes the fee $0, and there's an HR view that never shows anyone's balance.</li>
             <li><b>Instant withdrawals</b> to Venmo or a debit card, free.</li>
@@ -2908,13 +2902,13 @@ SM.GLOSSARY = {
     state = SM.createAccount(draft, startISO, seed);
   }
 
-  // Jordan: 26, steady pay, a little emergency savings, would wait out a drop. Guided, comfort level 3, fee paid by an employer.
+  // Jordan: 26, steady pay, a little emergency savings, would wait out a drop. Comfort level 3, fee paid by an employer.
   function sampleAccount() {
     const d = defaultDraft();
     d.name = 'Jordan'; d.experience = 'never'; d.level = 'beginner';
     d.date = SM.addMonthsYM(todayISO(), 84); d.industries = ['Tobacco'];
     d.survey = { income: '50to80', steady: 'steady', cushion: 'some', drop: 'wait' };
-    d.risk = 3; d.style = 'guided'; d.split = { long: 60, medium: 30, short: 10 };
+    d.risk = 3; d.split = { long: 60, medium: 30, short: 10 };
     d.start = 2000; d.monthly = 400; d.employer = 'BRIGHTLINE';
     const start = SM.addDays(todayISO(), -84);
     state = SM.createAccount(d, start, 26);
@@ -2943,7 +2937,7 @@ SM.GLOSSARY = {
   function obAdvance() {
     const d = ui.draft;
     ui.step++; ui.whyOpen = false;
-    if (ui.step === 7 && !d.riskSet) { const p = draftPeers(); d.risk = p.risk; d.style = p.style; }
+    if (ui.step === 7 && !d.riskSet) d.risk = draftPeers().risk;
     if (ui.step >= 7) syncSplit(d);
     render(); $app.scrollTop = 0;
   }
@@ -3003,11 +2997,9 @@ SM.GLOSSARY = {
       clearTimeout(actions.sv.t); actions.sv.t = setTimeout(() => { if (ui.view === 'onboard' && ui.step >= 2 && ui.step <= 5) obAdvance(); }, 220);
     },
     'ob-set-risk': v => { const d = ui.draft; d.risk = Number(v); d.riskSet = true; syncSplit(d); render(); },
-    'ob-style': v => { ui.draft.style = v; render(); },
     'ob-auto': v => { ui.draft.auto = v === 'auto'; render(); },
     'quick-add': () => { go('money'); const i = document.getElementById('add-amount'); if (i) { i.scrollIntoView({ block: 'center' }); i.focus(); } },
     'emp-code': () => { ui.empOpen = true; render(); const i = document.getElementById('ob-employer'); if (i) i.focus(); },
-    'g-style': v => { ui.goalDraft.style = v; render(); },
     'g-set-risk': v => {
       const g = ui.goalDraft; g.risk = Number(v);
       Object.assign(g, SM.splitFor(g.risk, goalMonths(), state.survey.cushion).split);
@@ -3051,7 +3043,7 @@ SM.GLOSSARY = {
     },
     shock: v => {
       const lb = state.buckets.long;
-      if (!Object.keys(lb.holdings).some(t => !SM.isFund(t) && lb.holdings[t] > 1e-9)) { toast('Your plan holds no individual stocks. Switch to Guided on the Goal tab to try this.'); return; }
+      if (!Object.keys(lb.holdings).some(t => !SM.isFund(t) && lb.holdings[t] > 1e-9)) { toast('Your plan holds no individual stocks. Turn up the risk dial on the Goal tab to try this.'); return; }
       state.shock = v; save(); toast('Set. Press Next week to see what our system says.');
     },
     'emp-open': () => { ui.prevView = ui.view === 'employer' ? ui.prevView : ui.view; ui.view = 'employer'; render(); },
@@ -3121,15 +3113,15 @@ SM.GLOSSARY = {
       const g = ui.goalDraft;
       state.monthly = g.monthly;
       state.split = { long: g.long, medium: g.medium, short: g.short };
-      const planChanged = g.style !== state.plan.style || g.risk !== state.plan.risk;
+      const planChanged = g.risk !== state.plan.risk;
       let trades = [];
       if (planChanged) {
         const before = snap();
-        state.plan.style = g.style; state.plan.risk = g.risk;
-        state.plan.picks = g.style === 'simple' ? 0 : SM.RISK[g.risk].picks;
+        delete state.plan.style; state.plan.risk = g.risk;
+        state.plan.picks = SM.RISK[g.risk].picks;
         trades = SM.applyPlan(state).filter(t => t.value >= 1);
         ui.goalDraft = null; save();
-        toast(trades.length ? `Saved. Your long-term bucket now follows the ${g.style === 'simple' ? 'Simple' : 'Guided'} plan (${trades.length} trade${trades.length === 1 ? '' : 's'}).` : 'Saved. Your plan is updated.', before);
+        toast(trades.length ? `Saved. Your long-term bucket now follows your new risk level (${trades.length} trade${trades.length === 1 ? '' : 's'}).` : 'Saved. Your plan is updated.', before);
         return;
       }
       ui.goalDraft = null; save(); render(); toast('Saved. Your next deposits follow the new plan.');
@@ -3251,7 +3243,7 @@ SM.GLOSSARY = {
   });
   function syncGoalSave() {
     const g = ui.goalDraft, b = document.querySelector('[data-act="save-goal"]');
-    if (b) b.disabled = (g.monthly === state.monthly && g.style === state.plan.style && g.risk === state.plan.risk && SM.BUCKET_ORDER.every(k => g[k] === state.split[k])) || splitTotal(g) !== 100;
+    if (b) b.disabled = (g.monthly === state.monthly && g.risk === state.plan.risk && SM.BUCKET_ORDER.every(k => g[k] === state.split[k])) || splitTotal(g) !== 100;
   }
 
   // The tour works from the keyboard: Esc closes it, arrow keys move between steps.
