@@ -620,6 +620,78 @@ s { color: var(--muted); }
 .kchip.good { color: var(--accent); background: var(--accent-soft); }
 .alert-short { font-size: .92rem; }
 .suggest-inline { gap: 8px; }
+
+/* ---------- layouts: phone or website, and the app in its own window ---------- */
+.app-frame { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.app-col { display: contents; }
+.popped { display: flex; gap: 10px; align-items: flex-start; background: var(--accent-soft); border-radius: var(--r); padding: 12px 14px; }
+.popped b { display: block; }
+.popped small { color: var(--muted); }
+.live-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--pos); margin-top: 6px; flex: none; box-shadow: 0 0 0 4px var(--pos-soft); }
+
+/* Website: the app area fills the space next to the demo panel. */
+@media (min-width: 821px) {
+  :root[data-layout="web"] .shell { grid-template-columns: minmax(250px, 300px) minmax(0, 1fr); justify-content: stretch; gap: 24px; padding-inline: 24px; padding-block: 24px; }
+  :root[data-layout="web"] .demo { top: 24px; }
+  :root[data-layout="web"] .phone { height: calc(100vh - 48px); min-height: 520px; border-radius: 16px; }
+}
+:root[data-layout="web"] .app-main { container: app / inline-size; }
+:root[data-layout="web"] .welcome, :root[data-layout="web"] .onboard { width: 100%; max-width: 620px; margin: 0 auto; padding-block: max(28px, 6vh) 40px; }
+:root[data-layout="web"] .onboard.employer { max-width: 1000px; }
+:root[data-layout="web"] .toast { left: max(16px, calc(50% - 250px)); right: max(16px, calc(50% - 250px)); }
+:root[data-layout="web"] .tour-card { left: max(14px, calc(50% - 230px)); right: max(14px, calc(50% - 230px)); }
+
+/* Website, medium width and up: a side menu instead of bottom tabs, and cards side by side. */
+@container app (min-width: 760px) {
+  .app-frame { flex-direction: row; }
+  .app-col { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
+  .tabbar { order: -1; display: flex; flex-direction: column; gap: 4px; width: 96px; flex: none; border-top: 0; border-right: 1px solid var(--line); padding: 16px 8px; border-radius: 0; position: static; }
+  .tabbar button { padding: 10px 4px; border-radius: 12px; }
+  .tabbar button.on { background: var(--accent-soft); }
+  .tabbar .badge { left: calc(50% + 8px); }
+  .topbar { padding: 14px 32px; }
+  .view {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(max(min(100%, 340px), calc((100% - 20px) / 2)), 1fr)); align-content: start; align-items: start; gap: 18px 20px;
+    padding: 28px max(32px, calc((100% - 1180px) / 2)) 48px;
+  }
+  .view > * { grid-column: 1 / -1; }
+  .view > section.card:not(.suggest), .view > article { grid-column: auto; }
+  .co-cards, .updates { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 14px; align-items: start; }
+  .goal-card .big { font-size: 3rem; }
+}
+/* Website, wide: a full side menu with labels next to the icons. */
+@container app (min-width: 1100px) {
+  .tabbar { width: 220px; padding: 20px 12px; }
+  .tabbar button { display: flex; align-items: center; gap: 12px; padding: 11px 14px; font-size: .95rem; text-align: left; }
+  .tabbar .badge { position: static; margin-left: auto; }
+}
+
+/* The app in its own window: no demo panel. Phone stays a framed phone; website fills the window. */
+:root[data-window="app"] .demo { display: none; }
+:root[data-window="app"] .shell { grid-template-columns: minmax(0, 430px); padding: 16px; gap: 0; }
+:root[data-window="app"] .phone { order: 0; height: calc(100vh - 32px); height: calc(100dvh - 32px); min-height: 0; overflow: hidden; border-radius: 30px; }
+:root[data-window="app"] #app { height: 100%; overflow-y: auto; }
+:root[data-window="app"] .app-main { height: 100%; }
+:root[data-window="app"] .view { overflow-y: auto; }
+:root[data-window="app"] .tabbar { position: static; border-radius: 0; }
+:root[data-window="app"] .toast { position: absolute; bottom: 76px; }
+:root[data-window="app"] .notif { position: absolute; top: 10px; left: 10px; right: 10px; }
+:root[data-window="app"][data-layout="web"] .shell { display: block; padding: 0; }
+:root[data-window="app"][data-layout="web"] .phone { height: 100vh; height: 100dvh; border: 0; border-radius: 0; box-shadow: none; }
+:root[data-window="app"][data-layout="web"] .notif { left: auto; width: min(380px, calc(100% - 20px)); }
+
+/* A real phone: no frame, the app fills the screen and the demo controls sit below it. */
+@media (max-width: 460px) {
+  :root:not([data-window="app"]) .shell { padding: 0 0 24px; }
+  :root:not([data-window="app"]) .phone { border: 0; border-radius: 0; box-shadow: none; }
+  :root:not([data-window="app"]) .tabbar { border-radius: 0; }
+  :root:not([data-window="app"]) .demo { padding-inline: 16px; }
+}
+
+/* This page while the app is in its own window: just the controls. */
+:root[data-remote="on"] .phone { display: none; }
+:root[data-remote="on"] .shell, :root[data-remote="on"][data-layout="web"] .shell { grid-template-columns: minmax(0, 420px); justify-content: center; }
+:root[data-remote="on"] .demo { position: static; }
 </style>
 <div class="shell">
   <aside class="demo" id="demo" aria-label="Demo controls"></aside>
@@ -1543,6 +1615,67 @@ SM.GLOSSARY = {
     ${[['system', 'System'], ['light', 'Light'], ['dark', 'Dark']].map(([v, l]) => `<button role="radio" aria-checked="${theme === v}" class="${theme === v ? 'on' : ''}" data-act="theme" data-v="${v}">${l}</button>`).join('')}
   </div>`;
 
+  // ---------- layout: phone or website, and the app in its own window ----------
+  // "phone" shows the app in a phone frame; "web" is a full-width website that adapts to any screen.
+  // The app can open in a separate window. This page then becomes the remote: its demo buttons
+  // are sent to the app window, and the app window sends its state back so the panel stays current.
+  const LAYOUT_KEY = 'stockmanager-layout';
+  const MSG = 'stockmanager-v5';
+  const $root = document.documentElement;
+  const hashP = new URLSearchParams(location.hash.slice(1));
+  const IS_APP_WIN = hashP.get('window') === 'app';
+  let layout = hashP.get('layout');
+  if (!layout) { try { layout = localStorage.getItem(LAYOUT_KEY); } catch (e) { /* storage blocked */ } }
+  if (layout !== 'web') layout = 'phone';
+  const applyLayout = () => { $root.dataset.layout = layout; };
+  applyLayout();
+  if (IS_APP_WIN) { $root.dataset.window = 'app'; document.title = 'Stock Manager app'; }
+  let appWin = null;   // this page's popped-out app window
+  let remote = false;  // true while the app runs in its own window
+  const winSize = l => {
+    const aw = screen.availWidth || 1280, ah = screen.availHeight || 900;
+    return l === 'web' ? { w: Math.min(1280, aw - 60), h: Math.min(860, ah - 60) } : { w: 470, h: Math.min(940, ah - 40) };
+  };
+  const appURL = () => location.href.split('#')[0] + '#window=app&layout=' + layout + (ui.view === 'onboard' ? '&resume=onboard' : '');
+  function post(win, msg) { try { if (win && !win.closed) win.postMessage(Object.assign({ app: MSG }, msg), '*'); } catch (e) { /* window gone */ } }
+  const sendState = () => { if (IS_APP_WIN) post(window.opener, { type: 'state', state, view: ui.view }); };
+  function setRemote(on) {
+    remote = on;
+    $root.dataset.remote = on ? 'on' : '';
+    if (!on) {
+      // The app window closed: pick up whatever it saved and show the app here again.
+      appWin = null;
+      const s = load();
+      state = migrate(s && s.state && s.state.v === 5 ? s.state : null);
+      const v = s && s.view;
+      Object.assign(ui, { toast: '', notif: '', undo: null, tourOn: false, goalDraft: null, prefsDraft: null, trade: null, reply: null });
+      ui.wd.confirm = false;
+      ui.view = state ? (v && v !== 'welcome' && v !== 'onboard' ? v : 'home') : 'welcome';
+      if (v === 'onboard' && loadDraft()) { actions['start-onboard'](); ui.resumed = false; render(); return; }
+    }
+    render();
+  }
+  window.addEventListener('message', e => {
+    const m = e.data;
+    if (!m || m.app !== MSG) return;
+    if (IS_APP_WIN) {
+      if (e.source !== window.opener) return;
+      if (m.type === 'act' && actions[m.act]) actions[m.act](m.v);
+      else if (m.type === 'close') window.close();
+    } else if (m.type === 'state') {
+      if (!remote || appWin !== e.source) { appWin = e.source; remote = true; $root.dataset.remote = 'on'; }
+      state = m.state; ui.view = m.view; renderDemo();
+    } else if (m.type === 'bye') setTimeout(() => { if (remote && (!appWin || appWin.closed)) setRemote(false); }, 400);
+  });
+  if (IS_APP_WIN) {
+    setInterval(sendState, 2000); // a heartbeat, so a reloaded control page finds this window again
+    window.addEventListener('pagehide', () => post(window.opener, { type: 'bye' }));
+  } else {
+    setInterval(() => { if (remote && (!appWin || appWin.closed)) setRemote(false); }, 1000);
+  }
+  // Demo buttons that act on this page itself, even while the app is in its own window.
+  const LOCAL_ACTS = new Set(['layout', 'popout', 'popin']);
+
   // A toast can carry an Undo: the state from just before the action, restored if the person taps Undo in time.
   function toast(msg, undoSnap) {
     ui.toast = msg;
@@ -1934,12 +2067,12 @@ SM.GLOSSARY = {
     const unread = Math.max(0, state.updates.length - state.seen);
     const gear = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
     const cur = ui.view.startsWith('bucket') ? 'home' : ui.view.startsWith('stock:') ? 'stocks' : ui.view;
-    return `<div class="app-main">
+    return `<div class="app-main"><div class="app-frame"><div class="app-col">
       <header class="topbar"><div class="brand small"><span class="mark" aria-hidden="true"></span>Stock Manager</div><div class="topbar-right">${state.fee.employer ? `<span class="pill good" title="Your fee is paid by ${esc(state.fee.employer)}">Employer benefit</span>` : ''}<button class="icon-btn sm" data-act="go" data-v="settings" aria-label="Settings" title="Settings" ${ui.view === 'settings' ? 'aria-current="page"' : ''}>${gear}</button></div></header>
       ${topBanner()}
-      <div class="view">${inner}</div>
+      <div class="view">${inner}</div></div>
       <nav class="tabbar" aria-label="Main">${tabs.map(([v, l]) => `<button data-act="go" data-v="${v}" class="${cur === v ? 'on' : ''}" ${cur === v ? 'aria-current="page"' : ''}><span class="tab-ico ico-${v}" aria-hidden="true"></span>${l}${v === 'updates' && unread ? `<span class="badge" aria-label="${unread} unread">${unread > 9 ? '9+' : unread}</span>` : ''}</button>`).join('')}</nav>
-    </div>`;
+    </div></div>`;
   }
 
   function nextDepositCard() {
@@ -2549,6 +2682,15 @@ SM.GLOSSARY = {
     $demo.innerHTML = `
       <div class="demo-inner">
         <div class="demo-brand"><span class="mark" aria-hidden="true"></span><div><b>Stock Manager</b><small>Team 10 prototype · v5</small></div></div>
+        <div class="stack"><span class="label">Show the app as</span>
+          <div class="seg two" role="radiogroup" aria-label="App layout">
+            ${[['phone', 'Phone'], ['web', 'Website']].map(([v, l]) => `<button role="radio" aria-checked="${layout === v}" class="${layout === v ? 'on' : ''}" data-act="layout" data-v="${v}">${l}</button>`).join('')}
+          </div>
+          ${remote ? `<div class="popped"><span class="live-dot" aria-hidden="true"></span><span><b>The app is open in its own window.</b><small>These buttons control it.</small></span></div>
+            <div class="demo-btns two"><button class="btn" data-act="popout">Show app window</button><button class="btn ghost" data-act="popin">Bring it back here</button></div>`
+          : `<button class="btn" data-act="popout">Open the app in its own window ↗</button>
+            ${ui.popBlocked ? '<p class="field-error" role="alert">Your browser blocked the new window. Allow pop-ups for this page, then try again.</p>' : ''}`}
+        </div>
         <p class="demo-lede">A working demo of the app with simulated money and fictional companies. Time only moves when you press a button.</p>
         <div class="demo-date"><span class="label">Simulated date</span><b>${on ? fmtDate(state.date) : 'Not started'}</b>${on ? `<small>Week ${state.week}</small>` : ''}</div>
         <div class="demo-btns">
@@ -2657,6 +2799,7 @@ SM.GLOSSARY = {
   }
 
   function render() {
+    if (remote) { renderDemo(); return; }
     if (ui.view === 'onboard') saveDraft();
     let inner;
     if (ui.view === 'employer') inner = viewEmployer();
@@ -2668,7 +2811,7 @@ SM.GLOSSARY = {
     $app.innerHTML = inner + `<div id="toast" class="toast" role="status" ${ui.toast ? '' : 'hidden'}><span>${esc(ui.toast)}</span>${ui.undo ? '<button class="undo" data-act="undo">Undo</button>' : ''}</div>`
       + `<div id="notif" class="notif" role="status" ${ui.notif && state ? '' : 'hidden'}><span class="mark" aria-hidden="true"></span><span class="notif-body"><span class="notif-head"><span>Stock Manager</span><span>now</span></span><span>${esc(ui.notif)}</span></span></div>`;
     if (ui.tourOn && state) { $app.insertAdjacentHTML('beforeend', tourHTML()); requestAnimationFrame(placeTour); }
-    renderDemo();
+    if (IS_APP_WIN) sendState(); else renderDemo();
   }
 
   // ---------- actions ----------
@@ -2725,6 +2868,31 @@ SM.GLOSSARY = {
       ui.step = d ? Math.min(d.step, STEPS) : 1; ui.resumed = !!d; ui.error = ''; ui.whyOpen = false; ui.view = 'onboard'; render();
     },
     'to-welcome': () => { ui.view = 'welcome'; render(); },
+    layout: v => {
+      layout = v === 'web' ? 'web' : 'phone';
+      try { localStorage.setItem(LAYOUT_KEY, layout); } catch (e) { /* storage blocked */ }
+      applyLayout();
+      if (IS_APP_WIN) {
+        history.replaceState(null, '', location.href.split('#')[0] + '#window=app&layout=' + layout);
+        const z = winSize(layout); try { window.resizeTo(z.w + (window.outerWidth - window.innerWidth), z.h + (window.outerHeight - window.innerHeight)); } catch (e) { /* not allowed */ }
+      }
+      if (remote) post(appWin, { type: 'act', act: 'layout', v: layout });
+      render();
+    },
+    popout: () => {
+      if (remote && appWin && !appWin.closed) { appWin.focus(); return; }
+      save(); if (ui.view === 'onboard') saveDraft();
+      const z = winSize(layout), left = Math.max(0, (screen.availWidth || 1280) - z.w - 24);
+      const w = window.open(appURL(), 'stockmanager-app', `popup=yes,width=${z.w},height=${z.h},left=${left},top=24`);
+      if (!w) { ui.popBlocked = true; renderDemo(); return; }
+      ui.popBlocked = false; ui.toast = ''; ui.notif = ''; ui.tourOn = false;
+      appWin = w; setRemote(true);
+    },
+    popin: () => {
+      post(appWin, { type: 'close' });
+      try { if (appWin) appWin.close(); } catch (e) { /* the app window closes itself */ }
+      setTimeout(() => { if (remote) setRemote(false); }, 300);
+    },
     'ob-back': () => { ui.step = Math.max(1, ui.step - 1); ui.error = ''; ui.whyOpen = false; render(); },
     'ob-next': () => {
       ui.error = validateStep();
@@ -2925,8 +3093,16 @@ SM.GLOSSARY = {
   document.addEventListener('click', e => {
     const el = e.target.closest('[data-act]');
     if (!el || el.disabled) return;
-    const fn = actions[el.dataset.act];
-    if (fn) { e.preventDefault(); fn(el.dataset.v); }
+    const act = el.dataset.act, fn = actions[act];
+    if (!fn) return;
+    e.preventDefault();
+    // While the app is in its own window, the demo buttons here drive it there.
+    if (remote && !LOCAL_ACTS.has(act)) {
+      if (act === 'theme') fn(el.dataset.v);
+      post(appWin, { type: 'act', act, v: el.dataset.v });
+      return;
+    }
+    fn(el.dataset.v);
   });
 
   // Live inputs: update only the parts that depend on them, so focus and slider drags are not interrupted.
@@ -3017,7 +3193,8 @@ SM.GLOSSARY = {
     else if (t.id === 'add-bucket') { ui.add.bucket = t.value; }
   });
 
-  render();
+  if (IS_APP_WIN && hashP.get('resume') === 'onboard' && loadDraft()) { actions['start-onboard'](); ui.resumed = false; render(); }
+  else render();
 })();
 
 </script>
