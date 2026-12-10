@@ -635,35 +635,92 @@ s { color: var(--muted); }
   :root[data-layout="web"] .demo { top: 24px; }
   :root[data-layout="web"] .phone { height: calc(100vh - 48px); min-height: 520px; border-radius: 16px; }
 }
+.web-only, .webnav { display: none; }
+.page-head, .home-grid, .home-main, .home-side { display: grid; gap: 16px; min-width: 0; }
 :root[data-layout="web"] .app-main { container: app / inline-size; }
-:root[data-layout="web"] .welcome, :root[data-layout="web"] .onboard { width: 100%; max-width: 620px; margin: 0 auto; padding-block: max(28px, 6vh) 40px; }
+:root[data-layout="web"] .phone { background: var(--surface-2); }
+:where(:root[data-layout="web"]) .card:not(.suggest) { background: var(--surface); }
+:root[data-layout="web"] .phone .eyebrow, :root[data-layout="web"] .phone .label { text-transform: none; letter-spacing: 0; font-size: .85rem; }
 :root[data-layout="web"] .onboard.employer { max-width: 1000px; }
-:root[data-layout="web"] .toast { left: max(16px, calc(50% - 250px)); right: max(16px, calc(50% - 250px)); }
 :root[data-layout="web"] .tour-card { left: max(14px, calc(50% - 230px)); right: max(14px, calc(50% - 230px)); }
 
-/* Website, medium width and up: a side menu instead of bottom tabs, and cards side by side. */
+/* Website sign-up: one centered card on the page. */
+:root[data-layout="web"] #app > .onboard { width: calc(100% - 32px); max-width: 600px; margin: max(24px, 6vh) auto 40px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 32px 36px 36px; }
+
+/* Website landing page. */
+.landing { container: landing / inline-size; min-height: 100%; }
+.landing-in { min-height: 100%; display: flex; flex-direction: column; gap: clamp(28px, 6vh, 64px); padding: 20px clamp(20px, 5vw, 56px) 48px; max-width: 1180px; margin: 0 auto; }
+.landing-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.landing .brand { display: flex; gap: 10px; align-items: center; font-family: var(--display); font-weight: 700; font-size: 1.15rem; }
+.landing-hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
+.landing-copy { display: grid; gap: 20px; justify-items: start; }
+.landing h1 { font-size: clamp(2.3rem, 4.6vw, 3.6rem); letter-spacing: -0.025em; line-height: 1.04; max-width: 13ch; }
+.landing .lede { font-size: 1.15rem; max-width: 46ch; }
+.landing .row-btns .btn { padding: 13px 22px; }
+.landing-preview { margin: 0; display: grid; gap: 10px; }
+.landing-preview .goal-card { padding: 28px; }
+.landing-preview .goal-card .big { font-size: clamp(2.6rem, 5vw, 3.6rem); }
+.landing-preview figcaption { color: var(--muted); font-size: .85rem; }
+.landing-points { list-style: none; margin: 0; padding: 28px 0 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+.landing-points li { display: grid; gap: 4px; }
+.landing-points span { color: var(--muted); max-width: 34ch; }
+.landing-top .btn { display: none; }
+@container landing (max-width: 760px) {
+  .landing-hero, .landing-points { grid-template-columns: minmax(0, 1fr); }
+}
+@container landing (min-width: 761px) { .landing-top .btn { display: inline-block; } .landing-copy .btn.ghost { display: none; } }
+
+/* Website, wide enough: navigation in the header, a page-width content column, no bottom tabs. */
 @container app (min-width: 760px) {
-  .app-frame { flex-direction: row; }
-  .app-col { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
-  .tabbar { order: -1; display: flex; flex-direction: column; gap: 4px; width: 96px; flex: none; border-top: 0; border-right: 1px solid var(--line); padding: 16px 8px; border-radius: 0; position: static; }
-  .tabbar button { padding: 10px 4px; border-radius: 12px; }
-  .tabbar button.on { background: var(--accent-soft); }
-  .tabbar .badge { left: calc(50% + 8px); }
-  .topbar { padding: 14px 32px; }
+  .tabbar { display: none; }
+  .topbar { gap: 28px; padding: 0 max(28px, calc((100% - 1120px) / 2)); height: 64px; background: var(--surface); position: relative; z-index: 2; }
+  .topbar .brand { flex: none; }
+  .topbar-right { margin-left: auto; }
+  .webnav { display: flex; gap: 4px; align-self: stretch; }
+  .webnav button { position: relative; background: none; border: 0; padding: 0 14px; font-weight: 600; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
+  .webnav button:hover { color: var(--ink); }
+  .webnav button.on { color: var(--ink); }
+  .webnav button.on::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--accent); }
+  .nav-count { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; background: var(--neg); color: var(--surface); font-size: .74rem; display: inline-grid; place-items: center; }
+  .banner { padding-inline: max(28px, calc((100% - 1120px) / 2)); }
+
   .view {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(max(min(100%, 340px), calc((100% - 20px) / 2)), 1fr)); align-content: start; align-items: start; gap: 18px 20px;
-    padding: 28px max(32px, calc((100% - 1180px) / 2)) 48px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(max(min(100%, 340px), calc((100% - 24px) / 2)), 1fr)); align-content: start; align-items: start;
+    gap: 20px 24px; padding: 32px max(28px, calc((100% - 1120px) / 2)) 24px; font-size: 1rem;
   }
   .view > * { grid-column: 1 / -1; }
   .view > section.card:not(.suggest), .view > article { grid-column: auto; }
-  .co-cards, .updates { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 14px; align-items: start; }
-  .goal-card .big { font-size: 3rem; }
+  .view > h2 { font-size: 2.1rem; }
+  .view p { max-width: 72ch; }
+  .card { border-radius: 16px; }
+  .co-cards, .updates { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; align-items: start; }
+  .btn.wide { width: auto; min-width: 220px; }
+  .back { justify-self: start; }
+
+  /* Home: page header with actions, then main and side columns. */
+  .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+  .page-head .hello { font-family: var(--display); font-size: 2.1rem; font-weight: 600; letter-spacing: -0.015em; line-height: 1.1; }
+  .page-head .quick { display: flex; gap: 10px; }
+  .page-head .quick .btn { min-width: 132px; }
+  .page-head .quick .btn:first-child { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .home-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); gap: 24px; align-items: start; }
+  .home-main, .home-side { display: grid; gap: 20px; min-width: 0; }
+  .home-main .goal-card { padding: 28px 30px; }
+  .home-main .goal-card .big { font-size: 3.4rem; }
+  .web-only { display: block; margin-bottom: 6px; }
+  .bucket-row, .stock-row { border-radius: 10px; transition: background .12s; }
+  .bucket-row:hover, .stock-row:hover { background: var(--surface-2); }
+  .donut-wrap { max-width: 640px; }
+  .topbar .icon-btn[aria-current="page"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .web-foot { color: var(--muted); font-size: .82rem; border-top: 1px solid var(--line); padding-top: 16px; margin-top: 16px; }
 }
-/* Website, wide: a full side menu with labels next to the icons. */
-@container app (min-width: 1100px) {
-  .tabbar { width: 220px; padding: 20px 12px; }
-  .tabbar button { display: flex; align-items: center; gap: 12px; padding: 11px 14px; font-size: .95rem; text-align: left; }
-  .tabbar .badge { position: static; margin-left: auto; }
+@container app (max-width: 900px) {
+  .home-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Toasts sit in the bottom-right corner on a wide website. */
+@media (min-width: 1100px) {
+  :root[data-layout="web"] .toast { left: auto; right: 24px; bottom: 24px; width: min(420px, calc(100% - 48px)); }
 }
 
 /* The app in its own window: no demo panel. Phone stays a framed phone; website fills the window. */
@@ -1834,6 +1891,31 @@ SM.GLOSSARY = {
 
   // ---------- welcome ----------
   function viewWelcome() {
+    if (layout === 'web') return `<section class="landing"><div class="landing-in">
+      <header class="landing-top"><div class="brand"><span class="mark" aria-hidden="true"></span>Stock Manager</div><button class="btn ghost small" data-act="load-sample">See a sample account</button></header>
+      <div class="landing-hero">
+        <div class="landing-copy">
+          <h1>Save for your first home, your way.</h1>
+          <p class="lede">Answer a few quick questions and pick how much risk feels right. We invest each deposit for you, and you OK every change.</p>
+          <div class="row-btns"><button class="btn primary" data-act="start-onboard">Get started</button><button class="btn ghost" data-act="load-sample">See a sample account</button></div>
+          <p class="fine">Takes about 2 minutes. Simulated money only.</p>
+        </div>
+        <figure class="landing-preview" aria-label="Example of the home screen">
+          <div class="goal-card">
+            <div class="goal-top"><span class="eyebrow">House fund</span><span class="pill good">On track</span></div>
+            <div class="big">$3,257</div>
+            <div class="progress" aria-hidden="true"><i style="width:8%"></i></div>
+            <div class="goal-sub"><b>8% there</b><span>On pace for Dec 2032</span></div>
+          </div>
+          <figcaption>An example account, 12 weeks in.</figcaption>
+        </figure>
+      </div>
+      <ul class="landing-points">
+        <li><b>You choose your risk.</b><span>A five-step dial, from steady to growth. Change it any time.</span></li>
+        <li><b>Take money out any time.</b><span>Instantly to Venmo or a debit card, free.</span></li>
+        <li><b>Priced for small savers.</b><span>About $1 your first year at $50 a month.</span></li>
+      </ul>
+    </div></section>`;
     return `<section class="welcome">
       <div class="brand"><span class="mark" aria-hidden="true"></span>Stock Manager</div>
       <h1>Save for your first home, your way.</h1>
@@ -2068,9 +2150,9 @@ SM.GLOSSARY = {
     const gear = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
     const cur = ui.view.startsWith('bucket') ? 'home' : ui.view.startsWith('stock:') ? 'stocks' : ui.view;
     return `<div class="app-main"><div class="app-frame"><div class="app-col">
-      <header class="topbar"><div class="brand small"><span class="mark" aria-hidden="true"></span>Stock Manager</div><div class="topbar-right">${state.fee.employer ? `<span class="pill good" title="Your fee is paid by ${esc(state.fee.employer)}">Employer benefit</span>` : ''}<button class="icon-btn sm" data-act="go" data-v="settings" aria-label="Settings" title="Settings" ${ui.view === 'settings' ? 'aria-current="page"' : ''}>${gear}</button></div></header>
+      <header class="topbar"><div class="brand small"><span class="mark" aria-hidden="true"></span>Stock Manager</div>${layout === 'web' ? `<nav class="webnav" aria-label="Main">${tabs.map(([v, l]) => `<button data-act="go" data-v="${v}" class="${cur === v ? 'on' : ''}" ${cur === v ? 'aria-current="page"' : ''}>${l}${v === 'updates' && unread ? `<span class="nav-count" aria-label="${unread} unread">${unread > 9 ? '9+' : unread}</span>` : ''}</button>`).join('')}</nav>` : ''}<div class="topbar-right">${state.fee.employer ? `<span class="pill good" title="Your fee is paid by ${esc(state.fee.employer)}">Employer benefit</span>` : ''}<button class="icon-btn sm" data-act="go" data-v="settings" aria-label="Settings" title="Settings" ${ui.view === 'settings' ? 'aria-current="page"' : ''}>${gear}</button></div></header>
       ${topBanner()}
-      <div class="view">${inner}</div></div>
+      <div class="view">${inner}${layout === 'web' ? '<footer class="web-foot">Simulated money and fictional companies. Projections are examples, not promises.</footer>' : ''}</div></div>
       <nav class="tabbar" aria-label="Main">${tabs.map(([v, l]) => `<button data-act="go" data-v="${v}" class="${cur === v ? 'on' : ''}" ${cur === v ? 'aria-current="page"' : ''}><span class="tab-ico ico-${v}" aria-hidden="true"></span>${l}${v === 'updates' && unread ? `<span class="badge" aria-label="${unread} unread">${unread > 9 ? '9+' : unread}</span>` : ''}</button>`).join('')}</nav>
     </div></div>`;
   }
@@ -2165,34 +2247,40 @@ SM.GLOSSARY = {
     const desc = SM.describe(lastU, effLevel(), state);
     const net = state.contributed - state.withdrawals.filter(w => w.bucket !== 'own').reduce((a, w) => a + w.amount, 0);
     const per100 = net > 0 ? (total / net) * 100 : null;
-    return `
-      <p class="hello">Hi ${esc(state.user.name)}.</p>
-      <section class="goal-card">
+    const hello = `<p class="hello">Hi ${esc(state.user.name)}.</p>`;
+    const quick = `<div class="quick">
+        <button class="btn" data-act="quick-add">Add money</button>
+        <button class="btn" data-act="go" data-v="money">Withdraw</button>
+      </div>`;
+    const goalCard = `<section class="goal-card">
         <div class="goal-top"><span class="eyebrow">${esc(state.goal.name)}</span><span class="pill ${track ? 'good' : 'warn'}">${track ? 'On track' : 'A bit behind'}</span></div>
         <div class="big">${priv(total)}</div>
         <div class="progress" role="progressbar" aria-label="Progress toward ${esc(state.goal.name)}" aria-valuenow="${Math.round(p * 100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${(p * 100).toFixed(1)}%"></i></div>
         <div class="goal-sub"><b>${Math.round(p * 100)}% there</b><span>${paceLine(total)}</span></div>
         ${per100 && !ui.hide && state.week > 0 ? `<p class="per100">Every $100 you put in is now <b>$${per100.toFixed(2)}</b></p>` : ''}
-      </section>
-      ${pendingCard()}
-      <div class="quick">
-        <button class="btn" data-act="quick-add">Add money</button>
-        <button class="btn" data-act="go" data-v="money">Withdraw</button>
-      </div>
-      ${habitsCard()}
-      <section class="card">
+      </section>`;
+    const buckets = `<section class="card buckets-card" aria-label="Your buckets">
+        <h3 class="web-only">Your buckets</h3>
         <ul class="bucket-list">${SM.BUCKET_ORDER.map(k => {
           const v = SM.bucketValue(state, k); const ch = bucketWeekChange(k);
           return `<li><button class="bucket-row b-${k}" data-act="go" data-v="bucket:${k}">
             <span class="dot"></span><span class="bk-name"><b>${B[k].name}</b><small>${B[k].horizon}</small></span>
             <span class="bk-val"><b>${priv(v)}</b>${ch === null ? '<small>&nbsp;</small>' : `<small class="${ch >= 0 ? 'pos' : 'neg'}">${pct(ch)}</small>`}</span><span class="chev" aria-hidden="true">›</span></button></li>`;
         }).join('')}</ul>
-      </section>
-      <button class="card update-peek as-link" data-act="go" data-v="updates">
+      </section>`;
+    const peek = `<button class="card update-peek as-link" data-act="go" data-v="updates">
         <span class="eyebrow">This week</span>
         <b>${desc.title}</b>
         <span class="link">Read update ›</span>
       </button>`;
+    // Website: a page header with the main actions, then a main column and a side column.
+    if (layout === 'web') return `
+      <div class="page-head">${hello}${quick}</div>
+      <div class="home-grid">
+        <div class="home-main">${goalCard}${pendingCard()}${peek}</div>
+        <aside class="home-side" aria-label="Buckets and streak">${buckets}${habitsCard()}</aside>
+      </div>`;
+    return `${hello}${goalCard}${pendingCard()}${quick}${habitsCard()}${buckets}${peek}`;
   }
 
   function viewBucket(k) {
@@ -2752,9 +2840,9 @@ SM.GLOSSARY = {
     { sel: '.suggest', title: 'Suggestions wait for you', text: () => 'Any change waits here for your OK.' },
     { sel: '.habits', title: 'Your saving streak', text: () => 'Save every week to grow your streak.' },
     { sel: '.bucket-list', title: 'Your buckets', text: () => 'Your money, split by when you need it. Tap one to look inside.' },
-    { sel: '.tabbar [data-v="updates"]', title: 'Weekly updates', text: () => 'A short note on your money every week.' },
-    { sel: '.tabbar [data-v="goal"]', title: 'Your plan', text: () => 'Change your risk or monthly amount any time.' },
-    { sel: '.tabbar [data-v="money"]', title: 'Money', text: () => 'Add or take out money. Instant and free.' },
+    { sel: '.tabbar [data-v="updates"], .webnav [data-v="updates"]', title: 'Weekly updates', text: () => 'A short note on your money every week.' },
+    { sel: '.tabbar [data-v="goal"], .webnav [data-v="goal"]', title: 'Your plan', text: () => 'Change your risk or monthly amount any time.' },
+    { sel: '.tabbar [data-v="money"], .webnav [data-v="money"]', title: 'Money', text: () => 'Add or take out money. Instant and free.' },
     { sel: '.topbar [data-v="settings"]', title: 'Settings', text: () => 'Your fee, reminders and this tour.' }
   ];
   function startTour() {
@@ -2785,10 +2873,10 @@ SM.GLOSSARY = {
   function placeTour() {
     const tour = document.getElementById('tour'); if (!tour) return;
     const s = ui.tourSteps[ui.tourI];
-    const el = [...document.querySelectorAll(s.sel)].find(e => !tour.contains(e));
+    const el = [...document.querySelectorAll(s.sel)].find(e => !tour.contains(e) && e.getClientRects().length);
     const spot = document.getElementById('tour-spot'), card = document.getElementById('tour-card');
     if (!el) { spot.hidden = true; card.style.top = '30%'; return; }
-    if (!el.closest('.tabbar, .topbar')) el.scrollIntoView({ block: 'center' });
+    if (!el.closest('.tabbar, .topbar, .webnav')) el.scrollIntoView({ block: 'center' });
     const ph = document.querySelector('.phone').getBoundingClientRect(), r = el.getBoundingClientRect(), pad = 6;
     const top = r.top - ph.top - pad, left = r.left - ph.left - pad;
     Object.assign(spot.style, { top: top + 'px', left: left + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px' });
